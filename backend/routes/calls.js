@@ -33,7 +33,7 @@ router.post("/dial/:leadId", requireAuth, async (req, res) => {
     if (lead.consentVerified !== true || !lead.consentAt || !lead.consentSource || !lead.consentAttestation) {
       return res.status(403).json({ error: "Outbound AI call blocked: documented consent is missing. Record the prospect's applicable consent evidence before dialing." });
     }
-    if (!/^\\+[1-9]\\d{7,14}$/.test(lead.phone || "")) {
+    if (!/^\+[1-9]\d{7,14}$/.test(lead.phone || "")) {
       return res.status(400).json({ error: "Lead phone must be in E.164 format." });
     }
     const callLog = await CallLog.create({ owner: req.user._id, lead: lead._id, outcome: "in_progress" });

@@ -29,6 +29,13 @@ router.post("/dial/:leadId", requireAuth, async (req, res) => {
     const lead = await Lead.findOne({ _id: req.params.leadId, owner: req.user._id });
     if (!lead) return res.status(404).json({ error: "Lead not found." });
     if (lead.status === "do_not_call") return res.status(403).json({ error: "Lead is flagged do-not-call." });
+    // AI-voice telemarketing safety gate: only dial when documented prior consent is recorded.
+    if (lead.consentVerified !== true || !lead.consentAt || !lead.consentSource || !lead.consentAttestation) {
+      return res.status(403).json({ error: "Outbound AI call blocked: documented consent is missing. Record the prospect's applicable consent evidence before dialing." });
+    }
+    if (!/^\\+[1-9]\\d{7,14}$/.test(lead.phone || "")) {
+      return res.status(400).json({ error: "Lead phone must be in E.164 format." });
+    }
     const callLog = await CallLog.create({ owner: req.user._id, lead: lead._id, outcome: "in_progress" });
     const providerCallSid = await placeCall({ to: lead.phone, callSid: callLog._id.toString() });
     callLog.twilioCallSid = providerCallSid;

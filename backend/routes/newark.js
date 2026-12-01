@@ -387,7 +387,7 @@ router.all("/cover", async (req, res) => {
   const caller = last10(p.From);
   // A repeat within a minute means his cell forwarded our own ring back here: take the message, never loop.
   const looped = Date.now() - (ringing.get(caller) || 0) < 60000;
-  if (dayShift() && cell && caller !== cell && !looped) {
+  if (false) { // CallTwin voicemail takes every call; Joe's phone is not rung
     for (const [k, t] of ringing) if (Date.now() - t > 60000) ringing.delete(k);
     ringing.set(caller, Date.now());
     return res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Dial timeout="18" answerOnBridge="true" callerId="${xml(p.To || "+18882067491")}" action="${xml(baseUrl() + "/api/newark/cover-after")}" method="POST">+1${cell}</Dial></Response>`);

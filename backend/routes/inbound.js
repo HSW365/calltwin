@@ -107,6 +107,8 @@ async function handleInbound(req, res) {
   const to = p.To || process.env.SIGNALWIRE_PHONE_NUMBER || "";
   // A call that has already ended is a status ping, not a new call: nothing to route.
   if (/^(completed|busy|failed|no-answer|canceled)$/i.test(String(p.CallStatus || ""))) return res.type("text/xml").send(`<?xml version="1.0" encoding="UTF-8"?><Response/>`);
+  // New Ark business line (908 forwards here): same CallTwin voicemail as the 888 number, never Joe's phone.
+  if (String(to).replace(/\D/g, "").slice(-10) === "8565943303") return res.type("text/xml").send(`<?xml version="1.0" encoding="UTF-8"?><Response><Redirect method="POST">${xml(BASE() + "/api/newark/cover")}</Redirect></Response>`);
   markHandoff(p.CallSid);
   // CallTwin Sign-Up Line: hand to the sign-up agent; if it can't connect, ring HSW365, then voicemail.
   try {

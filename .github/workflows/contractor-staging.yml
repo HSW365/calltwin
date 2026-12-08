@@ -1,0 +1,16 @@
+name: Contractor staging smoke tests
+on:
+  push:
+    branches: [contractor-operations-staging]
+  workflow_dispatch:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix backend install
+      - run: node --check contractor/server.js
+      - run: node --test contractor/smoke.test.js

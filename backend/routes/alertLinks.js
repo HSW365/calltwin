@@ -76,7 +76,7 @@ router.post("/answer/:tel", (req, res) => {
   res.type("text/xml");
   if (!bridgeOk(req)) return res.send("<Response><Hangup/></Response>");
   const next = `${base()}/a/connect/${req.params.tel}?e=${req.query.e}&amp;s=${req.query.s}`;
-  res.send(`<Response><Gather numDigits="1" timeout="8" action="${next}" method="POST"><Say>New Ark call back. Press 1 to connect.</Say><Pause length="2"/><Say>Press 1 to connect.</Say></Gather><Hangup/></Response>`);
+  res.send(`<Response><Gather numDigits="1" timeout="8" action="${next}" method="POST"><Say>New, Ark call back. Press 1 to connect.</Say><Pause length="2"/><Say>Press 1 to connect.</Say></Gather><Hangup/></Response>`);
 });
 
 router.post("/connect/:tel", require("express").urlencoded({ extended: false }), (req, res) => {

@@ -154,7 +154,7 @@ function baseUrl() {
 // When the AI can't take the call: ring the owner's cell, then take a voicemail that lands in the portal.
 function fallbackXml(ownerCell, callerId) {
   const vm =
-    `<Say voice="Polly.Matthew">Thanks for calling New Ark. Please leave your name, your number, the address, and what you need after the tone. We will call you right back.</Say>` +
+    `<Say voice="Polly.Matthew">Thank you for calling New, Ark Plumbing, Heating and Air Conditioning. Please leave your name, your number, the address, and what you need after the tone. We will call you right back.</Say>` +
     `<Record maxLength="180" timeout="60" finishOnKey="#" trim="do-not-trim" playBeep="true" action="${xml(baseUrl() + "/api/newark/voicemail")}" method="POST" />` +
     `<Say voice="Polly.Matthew">Thank you. Goodbye.</Say><Hangup/>`;
   const dial = ownerCell
@@ -342,7 +342,7 @@ router.post("/missed-call", async (req, res) => {
   const status = String(p.DialCallStatus || "").toLowerCase();
   res.type("text/xml");
   if (status === "completed" || status === "answered") return res.send("<Response><Hangup/></Response>");
-  res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Say voice="Polly.Matthew">Sorry we missed your call. New Ark will call you right back.</Say><Hangup/></Response>`);
+  res.send(`<?xml version="1.0" encoding="UTF-8"?><Response><Say voice="Polly.Matthew">Sorry we missed your call. New, Ark Plumbing, Heating and Air Conditioning will call you right back.</Say><Hangup/></Response>`);
   try {
     const owner = await ownerContact();
     const to = e164((owner && owner.owner_cell) || process.env.NEWARK_OWNER_CELL);

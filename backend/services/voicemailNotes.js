@@ -25,18 +25,21 @@ function ready() { return !!(STT_BASE() && STT_KEY()); }
 
 /** Fetch the recording. SignalWire can take a moment to finish it, and some spaces require the project login. */
 async function download(url) {
+  // SignalWire's RecordingUrl often already ends in .wav, so "<url>.mp3" is not a real file: try the .wav too.
+  const urls = [url, /\.wav\.mp3$/i.test(url) ? url.replace(/\.mp3$/i, "") : null].filter(Boolean);
   const auth = process.env.SIGNALWIRE_PROJECT_ID && process.env.SIGNALWIRE_API_TOKEN
     ? "Basic " + Buffer.from(`${process.env.SIGNALWIRE_PROJECT_ID}:${process.env.SIGNALWIRE_API_TOKEN}`).toString("base64")
     : null;
   for (let i = 0; i < 4; i++) {
-    for (const headers of [{}, auth ? { Authorization: auth } : null].filter(Boolean)) {
+    for (const u of urls) for (const headers of [{}, auth ? { Authorization: auth } : null].filter(Boolean)) {
       try {
-        const r = await fetch(url, { headers, signal: AbortSignal.timeout(15000) });
+        const r = await fetch(u, { headers, signal: AbortSignal.timeout(15000) });
         if (r.ok) {
           const buf = Buffer.from(await r.arrayBuffer());
           if (buf.length > 1000) return buf;
         }
-      } catch (_) { /* try again */ }
+        else console.log(`[voicemail] download ${r.status} (${u.slice(-8)})`);
+      } catch (e) { console.log(`[voicemail] download error: ${e.message}`); }
     }
     await sleep(2000 * (i + 1));
   }

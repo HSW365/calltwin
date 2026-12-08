@@ -281,7 +281,7 @@ router.post("/voicemail", async (req, res) => {
     console.log(`[newark] voicemail audio attached=${!!audio}`);
     await require("../services/mailer").alertEmail(email, "New Ark",
       `New Ark voicemail from ${p.From || "unknown number"} (${p.RecordingDuration || "?"} seconds).\n${audio ? "Tap the audio file attached to this email to hear it.\n" : ""}Listen: ${p.RecordingUrl}.mp3`,
-      audio ? { attachments: [{ filename: "voicemail.mp3", content: audio, contentType: "audio/mpeg" }] } : {});
+      audio ? { attachments: [audio.subarray(0, 4).toString() === "RIFF" ? { filename: "voicemail.wav", content: audio, contentType: "audio/wav" } : { filename: "voicemail.mp3", content: audio, contentType: "audio/mpeg" }] } : {});
   } catch (e) { console.error("[newark] voicemail email:", e.message); }
   if (!hookKey()) return;
   try {

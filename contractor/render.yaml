@@ -1,0 +1,29 @@
+# Deploy as an isolated staging service; do not replace existing CallTwin blueprint.
+services:
+  - type: web
+    name: hsw365-contractor-staging
+    runtime: node
+    plan: free
+    branch: contractor-operations-staging
+    buildCommand: npm --prefix backend install
+    startCommand: node contractor/server.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: SUPABASE_URL
+        value: https://viugbedfmhxukafhqrrv.supabase.co
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: PUBLIC_BASE_URL
+        sync: false
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: CHECKOUT_TEST_USER_ID
+        sync: false
+      - key: ENABLE_TEST_CHECKOUT
+        value: "false"

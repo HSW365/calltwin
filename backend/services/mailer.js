@@ -102,7 +102,7 @@ async function sendEmail(to, subject, text, opts = {}) {
   return false;
 }
 
-const { callLink, listenLink } = require("../routes/alertLinks");
+const { callLink, listenLink, bridgeLink } = require("../routes/alertLinks");
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /** The alert as an email: the same words as the text message, with a tap-to-call button when there is a callback number. */
@@ -123,7 +123,7 @@ function alertHtml(business, body) {
 <tr><td style="padding:22px">
 <div style="font-size:19px;line-height:1.35;font-weight:700;margin:0 0 12px">${link(shown[0] || "New alert")}</div>
 ${shown.slice(1).map((l) => `<div style="font-size:16px;line-height:1.5;margin:0 0 8px;color:#374151">${link(l)}</div>`).join("\n")}
-${tel ? `<div style="margin:20px 0 4px"><a href="${esc(callLink(tel))}" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;font-size:17px;font-weight:700;padding:14px 26px;border-radius:10px">Call back ${pretty}</a></div>` : ""}
+${tel ? `<div style="margin:20px 0 4px"><a href="${esc((business === "New Ark" ? bridgeLink : callLink)(tel))}" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;font-size:17px;font-weight:700;padding:14px 26px;border-radius:10px">Call back ${pretty}</a></div>` : ""}
 </td></tr>
 <tr><td style="padding:14px 22px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280">Sent by CallTwin the moment this came in. It is also saved in your dashboard.</td></tr>
 </table></body></html>`;

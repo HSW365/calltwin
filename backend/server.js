@@ -42,6 +42,7 @@ app.use("/api/webhooks", webhooksRoutes);
 app.use("/api/inbound", inboundRoutes);
 // New Ark client: owner SMS alerts + voicemail capture.
 app.use("/api/newark", newarkRoutes);
+app.use("/a", require("./routes/alertLinks").router);
 // Self-serve CallTwin clients (signup, AI lead tool, owner portal, admin).
 app.use("/api/clients", clientRoutes);
 // HSW365 AI Estimate add-on (estimates, proposals, e-sign, deposits, follow-ups).

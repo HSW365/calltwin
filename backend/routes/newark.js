@@ -174,7 +174,7 @@ function getStripe() {
 }
 async function billingUpdate(body) {
   if (!hookKey()) return;
-  try { await axios.post(NEWARK_API, { a: "billing_update", ...body }, { headers: { "x-newark-key": hookKey() }, timeout: 8000 }); }
+  try { await axios.post(NEWARK_API, JSON.stringify({ a: "billing_update", ...body }), { headers: { "x-newark-key": hookKey(), "Content-Type": "application/json" }, timeout: 8000 }); }
   catch (e) { console.error("[newark] billing_update failed:", e.message); }
 }
 router.use(["/subscribe", "/confirm"], (req, res, next) => {
@@ -285,7 +285,8 @@ router.post("/voicemail", async (req, res) => {
   } catch (e) { console.error("[newark] voicemail email:", e.message); }
   if (!hookKey()) return;
   try {
-    await axios.post(NEWARK_API, {
+    // Send a JSON string: the SignalWire library rewrites axios's default encoding, which saved blank rows (500).
+    await axios.post(NEWARK_API, JSON.stringify({
       name: "Voicemail caller",
       phone: p.From || "",
       service: "Other",
@@ -293,7 +294,7 @@ router.post("/voicemail", async (req, res) => {
       summary: `Voicemail (${p.RecordingDuration || "?"}s). Listen: ${p.RecordingUrl}.mp3`,
       details: `Left a voicemail from ${p.From || "unknown number"}. Recording: ${p.RecordingUrl}.mp3`,
       conversation_id: p.CallSid || null,
-    }, { headers: { "x-newark-key": hookKey() }, timeout: 8000 });
+    }), { headers: { "x-newark-key": hookKey(), "Content-Type": "application/json" }, timeout: 8000 });
   } catch (e) {
     console.error("[newark] voicemail save failed:", e.message);
   }

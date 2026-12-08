@@ -41,6 +41,20 @@ const server=http.createServer(async(req,res)=>{
  return json(res,200,{received:true});
  }
  const {u,token}=await user(req);
+ if(req.method==='GET'&&p==='/api/opportunities'){
+ if(!env.SAM_API_KEY||u.id!==env.CHECKOUT_TEST_USER_ID)throw fail(403);
+ const state=(url.searchParams.get('state')||'').toUpperCase(),title=(url.searchParams.get('title')||'').trim();
+ if(state&&!/^[A-Z]{2}$/.test(state)||title.length>100||!state&&!title)throw fail(400);
+ const fmt=d=>[String(d.getUTCMonth()+1).padStart(2,'0'),String(d.getUTCDate()).padStart(2,'0'),d.getUTCFullYear()].join('/');
+ const now=new Date(),from=new Date(now.getTime()-90*86400000);
+ const params=new URLSearchParams({api_key:env.SAM_API_KEY,postedFrom:fmt(from),postedTo:fmt(now),limit:'50',offset:'0',ptype:'o'});
+ if(state)params.set('state',state);if(title)params.set('title',title);
+ const r=await fetch('https://api.sam.gov/opportunities/v2/search?'+params,{signal:AbortSignal.timeout(15000)});
+ if(!r.ok)throw fail(502);
+ const data=await r.json();
+ const opportunities=(data.opportunitiesData||[]).filter(x=>x.active==='Yes'&&Date.parse(x.responseDeadLine||x.reponseDeadLine)>Date.now()).map(x=>({title:String(x.title||'').slice(0,200),noticeId:x.noticeId,solicitation:x.solicitationNumber,deadline:x.responseDeadLine||x.reponseDeadLine,agency:x.fullParentPathName,naics:x.naicsCode,link:typeof x.noticeId==='string'&&/^[a-f0-9]{32}$/i.test(x.noticeId)?'https://sam.gov/opp/'+x.noticeId+'/view':null}));
+ return json(res,200,{opportunities,scope:'First 50 solicitations posted within 90 days; only active notices with future deadlines. Not comprehensive.'});
+ }
  const body=async()=>{try{return JSON.parse((await read(req)).toString());}catch(e){if(e.status)throw e;throw fail(400);}};
  if(req.method==='GET'&&p==='/api/work')return json(res,200,await sb('/rest/v1/contractor_work_items?select=*&order=created_at.desc&limit=100',token));
  if(req.method==='POST'&&p==='/api/work'){

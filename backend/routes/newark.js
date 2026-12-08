@@ -276,8 +276,12 @@ router.post("/voicemail", async (req, res) => {
   try {
     const owner = await ownerContact().catch(() => null);
     const email = String((owner && owner.owner_email) || process.env.NEWARK_OWNER_EMAIL || "joehernandez5556@gmail.com").trim();
+    // Put the audio file in the email itself, so one tap plays it with no web page or login.
+    const audio = await require("../services/voicemailNotes").download(`${p.RecordingUrl}.mp3`).catch(() => null);
+    console.log(`[newark] voicemail audio attached=${!!audio}`);
     await require("../services/mailer").alertEmail(email, "New Ark",
-      `New Ark voicemail from ${p.From || "unknown number"} (${p.RecordingDuration || "?"} seconds).\nListen: ${p.RecordingUrl}.mp3`);
+      `New Ark voicemail from ${p.From || "unknown number"} (${p.RecordingDuration || "?"} seconds).\n${audio ? "Tap the audio file attached to this email to hear it.\n" : ""}Listen: ${p.RecordingUrl}.mp3`,
+      audio ? { attachments: [{ filename: "voicemail.mp3", content: audio, contentType: "audio/mpeg" }] } : {});
   } catch (e) { console.error("[newark] voicemail email:", e.message); }
   if (!hookKey()) return;
   try {

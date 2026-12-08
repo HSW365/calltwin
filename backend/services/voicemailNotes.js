@@ -136,4 +136,4 @@ function alertText(business, from, recordingUrl, n = {}) {
   return lines.join("\n");
 }
 
-module.exports = { notesFor, alertText, ready, fmtPhone };
+module.exports = { notesFor, alertText, ready, fmtPhone, download };

@@ -17,7 +17,7 @@ async function sb(route,token,opts={},admin=false){
  const key=admin?env.SUPABASE_SERVICE_ROLE_KEY:env.SUPABASE_PUBLISHABLE_KEY;
  const r=await fetch(env.SUPABASE_URL.replace(/\/$/,'')+route,{...opts,headers:{apikey:key,Authorization:'Bearer '+(token||key),'Content-Type':'application/json',...(opts.headers||{})},signal:AbortSignal.timeout(15000)});
  if(!r.ok)throw fail(r.status===401?401:502);
- return r.status===204?null:r.json();
+ const raw=await r.text();return raw?JSON.parse(raw):null;
 }
 async function user(req){if(!ready())throw fail(503);const token=(req.headers.authorization||'').match(/^Bearer (.+)$/i)?.[1];if(!token)throw fail(401);const u=await sb('/auth/v1/user',token);if(!u.id)throw fail(401);return {u,token};}
 async function saveBilling(subscription){

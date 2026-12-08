@@ -1,0 +1,4 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {server,plans}=require('./server');
+test('staging health, public page and fail-closed protected routes',async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));try{const base='http://127.0.0.1:'+server.address().port;const health=await fetch(base+'/health').then(r=>r.json());assert.equal(health.productionCheckout,false);assert.equal(health.testCheckout,false);assert.match(await fetch(base+'/').then(r=>r.text()),/Contractor Operations/);assert.ok([401,503].includes((await fetch(base+'/api/work')).status));assert.ok([401,503].includes((await fetch(base+'/api/checkout',{method:'POST',body:'{}'})).status));assert.equal((await fetch(base+'/stripe/webhook',{method:'POST',body:'{}'})).status,503);assert.deepEqual(plans.ultimate,[1500000,250000]);}finally{await new Promise(r=>server.close(r));}});

@@ -143,7 +143,7 @@ function render(leads) {
       <div class="card" style="margin:0"><b>Card (auto-billed)</b><p class="muted">${due ? `$${SETUP} today, then $${PRICE}/month starting 14 days later.` : "No charge until your trial ends."}</p><button class="btn" id="cardBtn" ${STRIPE ? "" : "disabled"}>${STRIPE ? (due ? `Pay $${SETUP} setup` : "Add card") : "Card coming soon"}</button></div>
       <div class="card" style="margin:0"><b>Zelle</b><p class="muted">Send $${amt}${due ? " setup" : ""} to <b>856-796-8081</b> or <b>elvintorressr@gmail.com</b> (Elvin Torres Sr.). Memo: ${esc(C.businessName)}</p><button class="btn gh" data-sent="zelle">I sent it</button></div>
       <div class="card" style="margin:0"><b>Cash App</b><p class="muted">Send $${amt}${due ? " setup" : ""} to <b>$hsw365</b>. Note: ${esc(C.businessName)}</p><a class="btn gh" href="https://cash.app/$hsw365/${amt}" target="_blank" rel="noopener">Open Cash App</a> <button class="btn gh" data-sent="cashapp" style="margin-top:6px">I sent it</button></div>
-    </div><p class="msg" id="bMsg"></p><p class="muted">To cancel, text or email HSW365 Media: hsw365media@gmail.com</p>`;
+    </div><p class="msg" id="bMsg"></p><p class="muted">To cancel, text or email HSW365 Media: info@hsw365.net</p>`;
   if (location.hash === "#pay" && due && STRIPE && !window.__payGo) { // one-tap from the setup text: straight to secure checkout
     window.__payGo = true; history.replaceState(null, "", location.pathname + location.search);
     fetch(API + "/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k: K }) }).then((r) => r.json()).then((j) => { if (j.url) location.href = j.url; }).catch(() => {});

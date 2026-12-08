@@ -57,7 +57,7 @@ router.get('/privacy', (req, res) => {
     customers can delete their account and associated data from account settings.</p>
 
     <div class="contact">
-      Questions about this policy? Contact <a href="mailto:hsw365media@gmail.com">hsw365media@gmail.com</a>
+      Questions about this policy? Contact <a href="mailto:info@hsw365.net">info@hsw365.net</a>
       or call (856) 796-8081.
     </div>
   </body></html>`);
@@ -81,7 +81,7 @@ router.get('/terms', (req, res) => {
     appointment activity. Message and data rates may apply.</strong></p>
     <ul>
       <li>Reply <strong>STOP</strong> to a CallTwin message at any time to opt out</li>
-      <li>Reply <strong>HELP</strong> for assistance, or contact hsw365media@gmail.com</li>
+      <li>Reply <strong>HELP</strong> for assistance, or contact info@hsw365.net</li>
       <li>Carriers are not liable for delayed or undelivered messages</li>
     </ul>
 
@@ -103,7 +103,7 @@ router.get('/terms', (req, res) => {
     constitutes acceptance of the updated terms.</p>
 
     <div class="contact">
-      Questions? Contact <a href="mailto:hsw365media@gmail.com">hsw365media@gmail.com</a>
+      Questions? Contact <a href="mailto:info@hsw365.net">info@hsw365.net</a>
       or call (856) 796-8081.
     </div>
   </body></html>`);

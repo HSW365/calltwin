@@ -116,9 +116,9 @@ apply_ = ('<div class="split"><div><h2>Apply for a spot.</h2><p class="lede">iRu
           '<label><input type="checkbox" name="pf" value="TikTok" checked> TikTok</label><label><input type="checkbox" name="pf" value="Instagram" checked> Instagram</label></div></div>'
           '<p class="err" id="apply-err" role="alert"></p>'
           '<button class="btn btn-acc" type="submit" id="apply-btn" style="width:100%;margin-top:18px">Send my application</button>'
-          '<p class="panel-foot">This opens an email to hsw365media@gmail.com with your answers filled in. Press send in your mail app to finish.</p></form>'
-          '<div class="sent" id="apply-sent" role="status"><h3>One more tap</h3><p>Your application is in a new email, addressed to hsw365media@gmail.com. Press send there and it is in.</p>'
-          '<p>If no email opened, copy your answers and send them to <a href="mailto:hsw365media@gmail.com">hsw365media@gmail.com</a>.</p>'
+          '<p class="panel-foot">This opens an email to info@hsw365.net with your answers filled in. Press send in your mail app to finish.</p></form>'
+          '<div class="sent" id="apply-sent" role="status"><h3>One more tap</h3><p>Your application is in a new email, addressed to info@hsw365.net. Press send there and it is in.</p>'
+          '<p>If no email opened, copy your answers and send them to <a href="mailto:info@hsw365.net">info@hsw365.net</a>.</p>'
           '<button class="btn btn-line btn-sm" type="button" id="apply-copy">Copy my answers</button><button class="btn btn-line btn-sm" type="button" id="apply-back">Edit my answers</button></div>'
           '</div></div>')
 

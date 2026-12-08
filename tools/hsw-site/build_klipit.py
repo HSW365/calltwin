@@ -95,7 +95,7 @@ gets = ('<div class="split"><div>' + '<h2>What changes as you go up.</h2><p clas
 
 pricing = (sec_head("Three plans.", "More clips, longer streams and sharper video as you go up. Billed monthly through Stripe.")
            + '<div id="tiers"><div class="loading">Loading plans</div></div>'
-           + '<p class="plan-note">Cancel anytime. Trouble checking out? Email <a href="mailto:hsw365media@gmail.com">hsw365media@gmail.com</a>.</p>')
+           + '<p class="plan-note">Cancel anytime. Trouble checking out? Email <a href="mailto:info@hsw365.net">info@hsw365.net</a>.</p>')
 
 clip = ('<div class="split"><div><h2>Clip a stream.</h2><p class="lede">For active subscribers. Enter the email on your plan and the stream link.</p>'
         + checks(["YouTube, Twitch or Kick link", "Status updates while it works", "A download button on every clip"]) + '</div>'
@@ -109,7 +109,7 @@ qa = [
     ("How many clips do I get?", "It depends on your plan: 3 per stream on Starter, 15 on Pro and 40 on Elite."),
     ("How do I pay and cancel?", "Plans are billed monthly through Stripe. You can cancel anytime."),
     ("Who owns the clips?", "You are responsible for the rights to any stream you submit. Klipit is not affiliated with Rockstar Games or Take-Two."),
-    ("Something is not working. Who do I contact?", 'Email <a class="tlink" href="mailto:hsw365media@gmail.com">hsw365media@gmail.com</a> with the email on your plan and the stream link.'),
+    ("Something is not working. Who do I contact?", 'Email <a class="tlink" href="mailto:info@hsw365.net">info@hsw365.net</a> with the email on your plan and the stream link.'),
 ]
 
 body = (hero(s)

@@ -68,7 +68,7 @@ s = dict(
     ld={"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "CallTwin", "applicationCategory": "BusinessApplication", "operatingSystem": "Web",
         "description": "AI receptionist that answers a business phone line 24/7, takes the job and sends it to the owner.",
         "offers": {"@type": "Offer", "price": "99", "priceCurrency": "USD"},
-        "publisher": {"@type": "Organization", "name": "HSW365 Media LLC", "email": "hsw365media@gmail.com"}},
+        "publisher": {"@type": "Organization", "name": "HSW365 Media LLC", "email": "info@hsw365.net"}},
     scripts=demo_js,
 )
 

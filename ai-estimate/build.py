@@ -31,7 +31,7 @@ FAQS = [
  ("What if the AI cannot read my job?", "If the AI returns an error or cannot make sense of the photos, you are not charged. The credit goes straight back to your account and you can try again with a clearer photo or a few typed words."),
  ("Can I put my own logo and colors on the PDF?", f"You get your business name, address, phone, licenses and brand color on every document. Crew, Pro and Commercial plans remove the small HSW365 AI Estimate line from the footer; Solo and pay-per-estimate documents keep it."),
  ("Can I cancel?", "Yes, any time from the billing page. Your saved estimates stay in your account. Pay-per-estimate packs never expire."),
- ("Who is behind it?", "HSW365 Media LLC, a small New Jersey technology company. The estimate workflow was built and tested on real plumbing, heating and fire sprinkler jobs before it became its own product. Questions go straight to hsw365media@gmail.com."),
+ ("Who is behind it?", "HSW365 Media LLC, a small New Jersey technology company. The estimate workflow was built and tested on real plumbing, heating and fire sprinkler jobs before it became its own product. Questions go straight to info@hsw365.net."),
 ]
 faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in FAQS)
 
@@ -41,7 +41,7 @@ ld = {"@context": "https://schema.org", "@graph": [
    "description": "AI estimate software for contractors. Turn job photos, video and a voice note into a priced PDF estimate, proposal or invoice on your own letterhead. The AI writes the scope; you set every price.",
    "url": BASE + "/", "offers": {"@type": "AggregateOffer", "lowPrice": f"{P['plans'][0]['monthlyCents']/100:.2f}", "highPrice": f"{P['plans'][-1]['monthlyCents']/100:.2f}", "priceCurrency": "USD", "offerCount": len(offers), "offers": offers},
    "publisher": {"@id": BASE + "/#org"}},
-  {"@type": "Organization", "@id": BASE + "/#org", "name": "HSW365 Media LLC", "url": "https://hsw365.net", "email": "hsw365media@gmail.com", "brand": {"@type": "Brand", "name": "HSW365"}},
+  {"@type": "Organization", "@id": BASE + "/#org", "name": "HSW365 Media LLC", "url": "https://hsw365.net", "email": "info@hsw365.net", "brand": {"@type": "Brand", "name": "HSW365"}},
   {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in FAQS]},
 ]}
 t = open(os.path.join(here, "landing.tpl.html")).read()
@@ -55,7 +55,7 @@ llm = f"""# HSW365 AI Estimate
 
 > AI estimate software for contractors. Take photos or a short video of a job and talk through it; the app drafts the heading, scope and line items and produces a priced PDF estimate, proposal or invoice on the contractor's own letterhead. The AI never writes a price: every price comes from the contractor's own price book or typing.
 
-Made by HSW365 Media LLC (New Jersey). Contact: hsw365media@gmail.com. Brand site: https://hsw365.net
+Made by HSW365 Media LLC (New Jersey). Contact: info@hsw365.net. Brand site: https://hsw365.net
 
 ## Pricing (USD)
 """ + "\n".join(f"- {p['name']} ({p['jobs']}): {usd(p['monthlyCents'])}/month, {p['included']} estimates included, {usd(p['overCents'])} each after, {usd(p['setupCents']) + ' setup' if p['setupCents'] else 'no setup fee'}" for p in P["plans"]) + "\n" + \

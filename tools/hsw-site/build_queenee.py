@@ -95,7 +95,7 @@ s = dict(
     description="QUEENEE builds real websites for indie artists, business owners and anyone with something to put out. Your music, videos, merch, booking and contact in one place you own.",
     canonical="https://hsw365.github.io/queenee/",
     util="QUEENEE is website building by HSW365 Media LLC. New sites and rebuilds.",
-    util_links=[("Custom quote", "mailto:hsw365media@gmail.com?subject=QUEENEE%20custom%20website%20quote")],
+    util_links=[("Custom quote", "mailto:info@hsw365.net?subject=QUEENEE%20custom%20website%20quote")],
     nav=[("Who it's for", "#who"), ("How it works", "#how"), ("CallTwin", "#calltwin"), ("Packages", "#pricing"), ("Questions", "#faq")],
     cta=("Get my website", "#signup"), cta_attrs=OPEN,
     foot_links=[("Packages", "#pricing"), ("Who it's for", "#who"), ("Questions", "#faq")],

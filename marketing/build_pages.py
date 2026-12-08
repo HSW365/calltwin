@@ -49,7 +49,7 @@ def foot(extra=""):
     return f"""<section><h2>Get CallTwin</h2><div class="price">$500 setup &middot; 14 days free &middot; $99/mo</div>
 <p class="lede">No contract. Pay by card, Zelle or Cash App. Not a computer person? Call and we'll sign you up on the phone.</p>
 <div class="btns"><a class="btn" href="{SITE}/signup.html">Sign up online</a><a class="btn gh" href="tel:{PHONE_TEL}">Call {PHONE}</a></div></section>
-{extra}<footer>CallTwin by HSW365 Media LLC &middot; Serving {e(CITIES)} &middot; <a href="{SITE}/for/">All industries</a> &middot; <a href="{SITE}/blog/">Articles</a> &middot; Client: <a href="{SITE}/newark/">New Ark Plumbing, Heating &amp; Air</a> &middot; hsw365media@gmail.com</footer></div></body></html>"""
+{extra}<footer>CallTwin by HSW365 Media LLC &middot; Serving {e(CITIES)} &middot; <a href="{SITE}/for/">All industries</a> &middot; <a href="{SITE}/blog/">Articles</a> &middot; Client: <a href="{SITE}/newark/">New Ark Plumbing, Heating &amp; Air</a> &middot; info@hsw365.net</footer></div></body></html>"""
 
 def industry_page(ind):
     url = f"{SITE}/for/{ind['slug']}.html"

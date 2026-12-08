@@ -2,7 +2,7 @@
 
 > AI estimate software for contractors. Take photos or a short video of a job and talk through it; the app drafts the heading, scope and line items and produces a priced PDF estimate, proposal or invoice on the contractor's own letterhead. The AI never writes a price: every price comes from the contractor's own price book or typing.
 
-Made by HSW365 Media LLC (New Jersey). Contact: hsw365media@gmail.com. Brand site: https://hsw365.net
+Made by HSW365 Media LLC (New Jersey). Contact: info@hsw365.net. Brand site: https://hsw365.net
 
 ## Pricing (USD)
 - Solo (Jobs under $5K): $49/month, 30 estimates included, $1.50 each after, no setup fee

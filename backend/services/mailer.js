@@ -130,10 +130,10 @@ ${tel ? `<div style="margin:20px 0 4px"><a href="${esc((business === "New Ark" ?
 }
 
 /** Email an owner alert. Subject is the alert's first line so the job shows in the inbox preview. */
-async function alertEmail(to, business, body) {
+async function alertEmail(to, business, body, opts = {}) {
   const text = String(body || "").trim();
   if (!text) return false;
-  return sendEmail(to, text.split("\n")[0].slice(0, 150), text, { fromName: env("ALERT_FROM_NAME") || "CallTwin Alerts", html: alertHtml(business, text) });
+  return sendEmail(to, text.split("\n")[0].slice(0, 150), text, { fromName: env("ALERT_FROM_NAME") || "CallTwin Alerts", html: alertHtml(business, text), attachments: opts.attachments });
 }
 
 /** Safe to show publicly: no addresses, no secrets. */

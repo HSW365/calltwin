@@ -27,3 +27,6 @@ services:
         sync: false
       - key: ENABLE_TEST_CHECKOUT
         value: "false"
+
+      - key: SAM_API_KEY
+        sync: false

@@ -9,6 +9,12 @@ const leadSchema = new mongoose.Schema(
     city: { type: String, default: "" },
     state: { type: String, default: "" },
 
+    // Consent evidence required before an AI-generated outbound sales call.
+    consentVerified: { type: Boolean, default: false },
+    consentAt: { type: Date, default: null },
+    consentSource: { type: String, default: "" },
+    consentAttestation: { type: String, default: "" },
+
     status: {
       type: String,
       enum: ["queued", "calling", "called", "interested", "closed", "callback_requested", "do_not_call", "failed"],

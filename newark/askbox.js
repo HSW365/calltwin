@@ -1,6 +1,7 @@
 /* New Ark "Ask Marcus" chat box.
  * One script for every page: adds an "ask a question" button to each section of the site and a
- * chat pop-up. Marcus answers in writing only: no microphone, no voice, no phone call.
+ * chat pop-up. TALK365 voice: visitors can talk or type, and Marcus can read replies aloud using the
+ * browser's own speech features (free, no phone call). Unsupported browsers get the written chat only.
  * Answers come from New Ark's own server (/api/newark/chat). No dependencies.
  */
 (function () {
@@ -76,6 +77,8 @@
     ".nq-send{flex:none;width:46px;height:46px;border:0;border-radius:12px;background:#c4161c;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .15s,opacity .15s}.nq-send:hover{background:#a81217}.nq-send:disabled{opacity:.4;cursor:default}.nq-send svg{width:20px;height:20px}",
     ".nq-foot{flex:none;padding:0 16px 12px;font-size:12.5px;line-height:1.4;color:#5f6d7e;background:#fff}.nq-foot a{color:#0b2a4a;font-weight:700;white-space:nowrap}",
     "@media (max-width:760px){.nq-fab{right:14px;bottom:84px;height:52px;padding:0 18px 0 15px;font-size:15px}.nq-panel{right:0;left:0;bottom:0;width:100%;max-width:100%;height:min(86vh,640px);height:min(86dvh,640px);border-radius:16px 16px 0 0;transform:translateY(24px);transform-origin:50% 100%}.nq-ask{height:auto;min-height:46px;padding:7px 16px 7px 7px;line-height:1.3}}",
+    ".nq-mic{flex:none;width:46px;height:46px;border:1.5px solid #d9e0e8;border-radius:12px;background:#fff;color:#0b2a4a;cursor:pointer;display:grid;place-items:center}.nq-mic svg{width:22px;height:22px}.nq-mic.nq-live{background:#c4161c;border-color:#c4161c;color:#fff}.nq-mic:disabled{opacity:.4;cursor:default}.nq-vo[aria-pressed=false]{opacity:.55}",
+    ".nq-mic:focus-visible{outline:3px solid #1c5fb8;outline-offset:2px}",
     "@media (prefers-reduced-motion:reduce){.nq-panel,.nq-fab,.nq-ask{transition:none}.nq-dots i{animation:none;opacity:.6}}"
   ].join("\n");
 
@@ -84,6 +87,13 @@
   var ICON_CHAT = svg('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.5-4.6A8 8 0 1 1 21 12Z"/>');
   var ICON_X = svg('<path d="M6 6l12 12M18 6 6 18"/>');
   var ICON_SEND = svg('<path d="M5 12h13M12 5l7 7-7 7"/>');
+
+  var ICON_MIC = svg('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>');
+  var ICON_SOUND = svg('<path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/>');
+  var ICON_MUTE = svg('<path d="M4 9v6h4l5 4V5L8 9H4Z"/><path d="m16 9 5 6M21 9l-5 6"/>');
+  var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var synth = window.speechSynthesis;
+  var SPANISH = /[¿¡ñ]|\b(hola|gracias|necesito|tengo|usted|fuga|por favor)\b/i;
 
   function init() {
     var style = el("style"); style.textContent = css; document.head.appendChild(style);
@@ -108,12 +118,33 @@
     var av = el("div", "nq-av", "M"); av.setAttribute("aria-hidden", "true");
     var who = el("div", "nq-who"); who.appendChild(el("b", null, "Marcus")); who.appendChild(el("span", null, "New Ark front desk · AI assistant"));
     var x = el("button", "nq-x"); x.type = "button"; x.innerHTML = ICON_X; x.setAttribute("aria-label", "Close chat");
-    head.appendChild(av); head.appendChild(who); head.appendChild(x);
+    var voiceOn = false, vo = el("button", "nq-x nq-vo"); vo.type = "button";
+    function setVoice(on) {
+      voiceOn = !!(on && synth);
+      vo.innerHTML = voiceOn ? ICON_SOUND : ICON_MUTE; vo.setAttribute("aria-pressed", String(voiceOn));
+      vo.setAttribute("aria-label", voiceOn ? "Turn spoken replies off" : "Turn spoken replies on");
+      if (!voiceOn && synth) synth.cancel();
+    }
+    function say(text) {
+      if (!voiceOn || !root.classList.contains("nq-open")) return;
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(text.replace(/New Ark/g, "New, Ark"));
+      u.lang = SPANISH.test(text) ? "es-US" : "en-US";
+      synth.speak(u);
+    }
+    setVoice(false);
+    head.appendChild(av); head.appendChild(who); if (synth) head.appendChild(vo); head.appendChild(x);
     var topic = el("div", "nq-topic");
     var log = el("div", "nq-log"); log.setAttribute("aria-live", "polite");
     var form = el("form", "nq-form");
     var input = el("textarea", "nq-in"); input.rows = 1; input.placeholder = "Type your question"; input.setAttribute("aria-label", "Type your question"); input.maxLength = 600;
     var send = el("button", "nq-send"); send.type = "submit"; send.innerHTML = ICON_SEND; send.setAttribute("aria-label", "Send"); send.disabled = true;
+    var mic = null, rec = null, listening = false;
+    if (Recognition) {
+      mic = el("button", "nq-mic"); mic.type = "button"; mic.innerHTML = ICON_MIC; mic.setAttribute("aria-label", "Talk to Marcus"); mic.title = "TALK365: tap and speak";
+      form.appendChild(mic);
+      input.placeholder = "Talk or type";
+    }
     form.appendChild(input); form.appendChild(send);
     var foot = el("div", "nq-foot"); foot.appendChild(document.createTextNode("Marcus is an AI assistant. Emergency? Say so here and leave your name and address. It goes straight to the owner."));
     panel.appendChild(head); panel.appendChild(topic); panel.appendChild(log); panel.appendChild(form); panel.appendChild(foot);
@@ -133,6 +164,7 @@
         waitTimer = setTimeout(function () { if (waiting) fail(); }, 30000);
       } else if (dots && dots.parentNode) dots.parentNode.removeChild(dots);
       send.disabled = on || !input.value.trim();
+      if (mic) mic.disabled = on;
     }
     function fail() {
       setWaiting(false);
@@ -159,7 +191,7 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); })
         .then(function (o) {
           if (!o.r.ok || !o.j.ok || !o.j.reply) throw new Error(o.j.error || "chat failed");
-          setWaiting(false); turns.push({ role: "assistant", content: o.j.reply }); bubble(o.j.reply, "a");
+          setWaiting(false); turns.push({ role: "assistant", content: o.j.reply }); bubble(o.j.reply, "a"); say(o.j.reply);
         })
         .catch(function (e) { console.error("[ask marcus]", e); turns.pop(); if (waiting) fail(); });
     }
@@ -172,6 +204,8 @@
       setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }, 60);
     }
     function close() {
+      if (rec && listening) rec.abort();
+      if (synth) synth.cancel();
       root.classList.remove("nq-open"); panel.setAttribute("aria-hidden", "true");
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
     }
@@ -185,6 +219,33 @@
       e.preventDefault(); open(nearest() || general);
     });
     x.addEventListener("click", close);
+    vo.addEventListener("click", function () { setVoice(!voiceOn); });
+    if (mic) {
+      rec = new Recognition();
+      rec.lang = /^es/i.test(navigator.language || "") ? "es-US" : "en-US";
+      rec.interimResults = false;
+      var live = function (on) { listening = on; mic.classList.toggle("nq-live", on); mic.setAttribute("aria-label", on ? "Stop listening" : "Talk to Marcus"); input.placeholder = on ? "Listening..." : "Talk or type"; };
+      rec.onstart = function () { live(true); };
+      rec.onend = function () { live(false); };
+      rec.onresult = function (e) {
+        var heard = String(e.results[0][0].transcript || "").trim();
+        if (!heard) return;
+        // Numbers are easy to mishear, so the visitor checks them before sending.
+        if (heard.replace(/\D/g, "").length >= 7 || waiting) { input.value = (input.value + " " + heard).trim(); grow(); input.focus(); }
+        else ask(heard);
+      };
+      rec.onerror = function (e) {
+        live(false);
+        if (e.error === "aborted") return;
+        bubble(e.error === "not-allowed" ? "The microphone is blocked. You can allow it in your browser, or type your question." : "I didn't catch that. Tap the mic to try again, or type it.", "s");
+      };
+      mic.addEventListener("click", function () {
+        if (listening) { rec.stop(); return; }
+        if (synth) synth.cancel();
+        setVoice(true);
+        try { rec.start(); } catch (err) { console.error("[talk365]", err); }
+      });
+    }
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("nq-open")) close(); });
     form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
     input.addEventListener("input", grow);

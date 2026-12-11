@@ -105,6 +105,13 @@ def hero(s):
     lines = "".join(f"<span>{l}</span>" for l in h["h1"])
     ctas = "".join(h["ctas"])
     fine = f'<p class="hero-fine">{h["fine"]}</p>' if h.get("fine") else ""
+    fitb = ""
+    if h.get("built_for"):
+        ck = '<svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.3 3.2L17.2 8.6"/></svg>'
+        items = "".join(f"<li>{ck}<span>{i}</span></li>" for i in h["built_for"])
+        fitb = (f'<p class="promise">{h["promise"]}</p>' if h.get("promise") else "") + \
+               f'<div class="fitcard"><b>Built for:</b><ul>{items}</ul></div>' + \
+               (f'<p class="notfor"><b>Not for:</b> {h["not_for"]}</p>' if h.get("not_for") else "")
     wide = " wide-panel" if h.get("wide") else ""
     plate = "".join(f"<div><b>{b}</b><strong>{st}</strong><span>{sp}</span></div>" for b, st, sp in s["plate"])
     return f"""<section class="hero" id="top">
@@ -112,8 +119,8 @@ def hero(s):
     <div>
       <p class="status"><i></i>{h['status']}</p>
       <h1{' class="fit"' if h.get('fit') else ''}>{lines}</h1>
-      <p class="lede">{h['lede']}</p>
-      <div class="hero-ctas">{ctas}</div>
+      {fitb if fitb else f'<p class="lede">{h["lede"]}</p>'}
+      <div class="hero-ctas{' one' if fitb else ''}">{ctas}</div>
       {fine}
     </div>
     <div>{h['panel']}</div>

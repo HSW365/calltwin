@@ -52,9 +52,9 @@ demo_js = r"""<script>
 s = dict(
     key="calltwin", name="CallTwin", name_html="CallTwin", mark="C", tagline="AI receptionist for local business",
     acc="#22d3ee", acc_ink="#0a0a0f", assets="site/",
-    title="CallTwin | AI receptionist that answers your business line 24/7 | HSW365",
-    og_title="CallTwin | Every call answered and written down",
-    description="CallTwin answers your business line day and night, takes the caller's name, number and the job, and sends it to you. $500 setup, 14 days of service free, then $99 a month.",
+    title="AI Receptionist for Plumbers, HVAC & Trades | CallTwin",
+    og_title="CallTwin | The AI receptionist for the trades",
+    description="AI receptionist for plumbers, HVAC, electricians and roofers. CallTwin answers 24/7, takes the job and texts it to you. Try 14 days free.",
     canonical="https://hsw365.github.io/calltwin/",
     util="CallTwin is a product of HSW365 Media LLC. English and Spanish callers.",
     util_links=[("By trade", "for/"), ("Articles", "blog/")],
@@ -74,11 +74,14 @@ s = dict(
 
 s["hero"] = dict(
     status="Answering business lines 24 hours a day, in English and Spanish.",
-    h1=["Every call.", "Answered.", "Written down."],
+    h1=["AI receptionist", "for the trades."],
     lede="CallTwin is an AI receptionist for your business line. It picks up when you can't, gets the caller's name, number and the job, and sends it straight to you.",
-    ctas=[btn("Get CallTwin", "signup.html", "acc"), btn(PHONE_SVG + "Sign up by phone", TEL, "line")],
+    promise="Every call answered, the job written down and texted to your phone. Day and night.",
+    built_for=["Plumbing, HVAC, electrical and roofing shops", "Owners who miss calls while they're on a job", "10 or more new-customer calls a week"],
+    not_for="call centers, cold-calling teams or businesses that never miss a call.",
+    ctas=[btn("Get CallTwin <small>&middot; 14 days free</small>", "signup.html", "acc")],
     fine="$500 one-time setup. Your first 14 days of service are free, then it is $99 a month. Cancel the monthly anytime.",
-    panel=panel,
+    panel=panel, fit=True,
 )
 s["plate"] = [
     ("24/7", "Picks up every call", "Nights, weekends, holidays and while you are on a job"),

@@ -153,6 +153,17 @@ h2{font:900 clamp(38px,5.6vw,66px)/.95 var(--disp);text-transform:uppercase;lett
 footer{border-top:1px solid var(--line);padding:34px 0 46px;color:var(--mut);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
 footer a{color:var(--text2)}
+/* fit block */
+.promise{font-size:clamp(18px,1.8vw,23px);font-weight:600;line-height:1.32;color:var(--text);max-width:36ch}
+.fitcard{margin-top:24px;max-width:540px;background:#fff;color:#0a0a0f;border-radius:14px;border-top:4px solid var(--cyan);padding:20px 24px 22px;box-shadow:0 40px 80px -44px rgba(0,0,0,.95)}
+.fitcard>b{display:block;font-size:12.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;margin-bottom:13px}
+.fitcard ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+.fitcard li{display:flex;align-items:flex-start;gap:12px;font-size:clamp(15.5px,1.3vw,17.5px);font-weight:600;line-height:1.35}
+.fitcard .ck{flex:none;width:24px;height:24px}.fitcard .ck circle{fill:#0a0a0f}.fitcard .ck path{fill:none;stroke:var(--cyan);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.notfor{margin-top:13px;font-size:14.5px;color:var(--mut);max-width:52ch}.notfor b{color:var(--text)}
+.cta.one{margin-top:24px}.cta.one .btn{min-height:62px;font-size:17.5px;padding:0 30px;box-shadow:0 18px 44px -18px var(--cyan)}.cta.one .btn small{font-weight:600;opacity:.72;margin-left:4px}
+.hero h1{font-size:clamp(46px,6vw,90px)}
+@media (max-width:600px){.cta.one .btn{width:100%}}
 </style>
 </head>
 <body>
@@ -166,10 +177,12 @@ footer a{color:var(--text2)}
 <main id="main">
 <section class="hero"><div class="wrap">
   <div>
-    <span class="eyebrow"><i></i>Estimate software for contractors</span>
-    <h1>Photos in.<span class="g">Estimate out.</span></h1>
-    <p class="lede">Take pictures or a short video of the job and talk through it. <b>HSW365 AI Estimate</b> writes the scope, lines up the work and hands you a finished PDF on your own letterhead in about a minute. <b>You set every price.</b></p>
-    <div class="cta"><a class="btn btn-go" href="app.html?signup=1">Make my first 3 estimates free</a><a class="btn btn-line" href="#pricing">See pricing</a></div>
+    <span class="eyebrow"><i></i>AI estimate software for contractors</span>
+    <h1>AI estimates<span class="g">for contractors.</span></h1>
+    <p class="promise">Photos and a voice note in. A finished estimate on your letterhead out, in about a minute. You set every price.</p>
+    <div class="fitcard"><b>Built for:</b><ul><li><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.3 3.2L17.2 8.6"/></svg><span>Contractors who write 10 or more estimates a month</span></li><li><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.3 3.2L17.2 8.6"/></svg><span>Trades that quote from a walk-through, not a plan room</span></li><li><svg class="ck" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12"/><path d="M6.8 12.6l3.3 3.2L17.2 8.6"/></svg><span>Owners who keep their own price book</span></li></ul></div>
+    <p class="notfor"><b>Not for:</b> homeowners, blueprint takeoffs or anyone who wants the AI to set the price.</p>
+    <div class="cta one"><a class="btn btn-go" href="app.html?signup=1">Try 3 estimates free <small>&middot; no card</small></a></div>
     <div class="proof"><span>No card to start</span><span>Works on your phone</span><span>Your prices only</span></div>
   </div>
   <div class="stage" aria-hidden="true">

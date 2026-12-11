@@ -251,7 +251,7 @@ section.tint{background:var(--mist)}
 .text-msg{margin-top:28px;max-width:420px;background:var(--navy-deep);border-radius:18px 18px 18px 4px;padding:16px 18px;font-size:15px;line-height:1.5;color:#e8eef5}
 .text-msg small{display:block;font-size:12.5px;color:#9fb3c8;margin-bottom:6px}
 
-/* estimate (AI Estimates) */
+/* steps */
 .est-grid{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(32px,6vw,96px);align-items:start}
 .path{list-style:none;margin-top:36px}
 .path li{display:grid;grid-template-columns:34px 1fr;gap:14px;padding:16px 0;border-top:1px solid var(--rule)}
@@ -853,7 +853,6 @@ footer .logo small{color:#9fb3c8}
     <div class="faq">
       <details open><summary>How fast will I hear back?</summary><p>Every request sent through this site goes straight to the owner, and he gets back to you to confirm. For an emergency, call <a href="tel:+18882067491">888-206-7491</a> or message us here.</p></details>
       <details><summary>Do you charge for estimates?</summary><p>No. We offer free estimates. Message us here or send the contact form and the owner will get back to you.</p></details>
-      <details><summary>How does the estimate work?</summary><p>Tell us about the job by message or the contact form. The owner looks it over, prices every line himself, and sends you a written proposal by text or email. You can ask questions, request changes, or sign and pay a deposit online.</p></details>
       <details><summary>Can one company really do plumbing, HVAC, geothermal and sprinklers?</summary><p>That is why New Ark exists. One contractor coordinates all four, so the work happens on one schedule without three companies pointing at each other.</p></details>
       <details><summary>Do you do commercial work?</summary><p>Yes. We have a wide range of experience with large commercial projects as well as residential clients, for both public and private sector clients.</p></details>
       <details><summary>How do I pay?</summary><p>By Zelle. Use the Pay a bill section, then send the payment notice so we can match it to your invoice.</p></details>
@@ -881,11 +880,11 @@ footer .logo small{color:#9fb3c8}
       <div><h5>Customers</h5><a href="#about">About us</a><a href="#projects">Our work</a><a href="#videos">Videos</a><a href="#book">Get a free estimate</a><a href="#book">Contact us</a><a href="#pay">Pay a bill</a><a href="#faq">Areas served</a><a href="blog/">Homeowner tips</a><a href="https://g.page/r/CaFa1WvcZmm_EAI/review" target="_blank" rel="noopener">Review us on Google</a></div>
       <div><h5>Contact</h5><a href="tel:+18882067491">888-206-7491</a><a href="#chat" data-chat>Message us</a><p>412 Firth St<br>Phillipsburg, NJ 08865</p><p>Open 24 hours for emergencies</p><a href="#owner" data-owner>Owner login</a></div>
     </div>
-    <div class="legal"><span>&copy; <span id="yr"></span> New Ark Plumbing, Heating &amp; Air Conditioning LLC. All rights reserved.</span><span>Front desk and estimates run on <a href="https://hsw365.github.io/calltwin/" target="_blank" rel="noopener">CallTwin</a> by HSW365 Media</span></div>
+    <div class="legal"><span>&copy; <span id="yr"></span> New Ark Plumbing, Heating &amp; Air Conditioning LLC. All rights reserved.</span><span>Front desk runs on <a href="https://hsw365.github.io/calltwin/" target="_blank" rel="noopener">CallTwin</a> by HSW365 Media</span></div>
   </div>
 </footer>
 
-<div class="mcall"><a class="btn btn-fire" href="#chat" data-chat><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Message us</a><a class="btn btn-line" href="#book">Estimate</a></div>
+<div class="mcall"><a class="btn btn-fire" href="#chat" data-chat><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Message us</a><a class="btn btn-line" href="#book">Contact</a></div>
 
 <!-- OWNER PORTAL -->
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="pTitle">
@@ -959,21 +958,10 @@ footer .logo small{color:#9fb3c8}
         </div>
         <div class="tabs" role="tablist">
           <button class="on" data-dtab="jobs">Jobs</button>
-          <button data-dtab="estimates">Estimates</button>
           <button data-dtab="payments">Payments</button>
           <button data-dtab="settings">Settings</button>
-          <button data-dtab="plan">Plan</button>
         </div>
         <div class="pane on" data-dpane="jobs"><div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn btn-line btn-sm" id="refreshBtn">Refresh</button></div><div class="list" id="jobList"></div></div>
-        <div class="pane" data-dpane="estimates">
-          <div class="fwd">
-            <p><b>Estimates &amp; Proposals</b>. Owner only. Turn a job into a priced estimate, approve it, and send the customer a proposal they sign online and pay a deposit on. You set every price. Nothing goes to a customer until you approve it.</p>
-            <p style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-ink" href="proposal.html">Make a proposal or invoice</a><a class="btn btn-ink" href="forms.html">Sprinkler inspection forms</a><button class="btn btn-line" type="button" id="estOpen">Open Estimates &amp; Proposals</button></p>
-            <p class="small" style="margin-top:10px"><b>Make a proposal or invoice</b> is your fill-in form: type the customer and your prices, it adds everything up and makes the PDF to email, print or fax. <b>Sprinkler inspection forms</b> are NFPA Forms 3, 4, 5 and 6, ready to fill: take photos or video of the system and it checks the boxes and readings it can see.</p>
-            <div class="msg" id="estMsg" role="status" style="margin-top:10px"></div>
-            <p class="small" style="margin-top:12px">Locked to your owner PIN. Customers and visitors can't open it.</p>
-          </div>
-        </div>
         <div class="pane" data-dpane="payments"><div class="list" id="payList"></div></div>
         <div class="pane" data-dpane="settings">
           <form id="setForm" novalidate>
@@ -991,19 +979,6 @@ footer .logo small{color:#9fb3c8}
               <div class="full form-foot"><button class="btn btn-line" type="button" id="testSms">Send me a test text</button><button class="btn btn-ink" type="submit">Save settings</button></div>
             </div>
           </form>
-        </div>
-        <div class="pane" data-dpane="plan">
-          <div class="plan">
-            <div><b>Website, phone line and estimates</b><span class="amt">$1,500</span><p>Your New Ark website with CallTwin job texts and AI Estimates built in.</p></div>
-            <div><b>CallTwin job texts</b><span class="amt">$99 a month</span><p>Every job from your website is texted to your cell.</p></div>
-            <div><b>AI Estimates</b><span class="amt">Included</span><p>Estimates you write, proposals and online signatures. No separate monthly fee.</p></div>
-          </div>
-          <div class="ledger">
-            <div><span>Package price</span><span>$1,500</span></div>
-            <div><span>Paid so far</span><span>$500</span></div>
-            <div><span>Balance, paid $500 a month</span><span>$1,000</span></div>
-          </div>
-          <p class="small" style="margin-top:14px">Pay HSW365 Media by Zelle to (856) 796-8081. Questions about your plan: text (856) 796-8081.</p>
         </div>
       </div>
     </div>
@@ -1204,22 +1179,6 @@ $("#setForm").addEventListener("submit", async (e) => {
   const r = await api({ a: "update", pin: PIN, settings: s });
   if (r.ok) { say(msg, "Settings saved.", true); S = { ...S, ...s }; loadPublic(); } else say(msg, r.error || "Settings didn't save. Try again.", false);
 });
-// Estimates & Proposals: owner only. The server checks the PIN again before handing back the private workspace link.
-const EST_ACCESS = "https://calltwin.onrender.com/api/newark/estimates-access";
-$("#estOpen").onclick = async () => {
-  const msg = $("#estMsg"), btn = $("#estOpen");
-  if (!PIN) return say(msg, "Sign in with your PIN first.", false);
-  const w = window.open("about:blank", "_blank");
-  btn.disabled = true; say(msg, "Opening…", true);
-  try {
-    const r = await fetch(EST_ACCESS, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ pin: PIN }) });
-    const j = await r.json().catch(() => ({ ok: false, error: "Server error. Try again." }));
-    if (!j.ok || !j.url) { if (w) w.close(); return say(msg, j.error || "Couldn't open estimates. Try again.", false); }
-    if (w) { w.opener = null; w.location.replace(j.url); } else location.href = j.url;
-    msg.textContent = ""; msg.className = "msg";
-  } catch { if (w) w.close(); say(msg, "No connection. Try again.", false); }
-  finally { btn.disabled = false; }
-};
 $("#testSms").onclick = async () => { const r = await api({ a: "test_alert", pin: PIN }); say($("#setMsg"), r.ok ? "Test text sent. Check your phone." : r.error, r.ok); };
 
 // primary nav: mark the section being read

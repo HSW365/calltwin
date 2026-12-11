@@ -38,7 +38,7 @@ panel = """<div class="phone-col">
 s = dict(
     key="irun", name="iRun", name_html="iRun", mark="i", tagline="Short video, made and posted for you",
     acc="#ef4444", acc_ink="#0a0a0f", assets="assets/hsw/", css=css,
-    title="iRun | Six short videos a day for your brand, made and posted for you",
+    title="Done-for-You Social Media Videos, 6 a Day | iRun",
     og_title="iRun | Six videos a day. Zero editing.",
     description="iRun writes the script, records the voiceover, cuts a vertical video and posts it to TikTok and Instagram on a fixed schedule. Six posts a day, made and posted for you.",
     canonical="https://hsw365.github.io/iRUN/",
@@ -54,9 +54,12 @@ s = dict(
 )
 s["hero"] = dict(
     status="Posting four TikToks and two Reels a day for three brands.",
-    h1=["Six videos a day.", "Zero editing."],
+    h1=["Done-for-you", "social videos."],
     lede="iRun writes the script, records the voiceover, cuts a vertical video and posts it to TikTok and Instagram on a fixed schedule. You tell it what you sell once.",
-    ctas=[btn("Apply for a spot", "#apply", "acc"), btn("See a day of posts", "#day", "line")],
+    promise="Six short videos a day, written, voiced, cut and posted to TikTok and Instagram for you. Zero editing.",
+    built_for=["Local businesses and online stores", "Owners with no time to film or edit", "Brands that sell something people search for"],
+    not_for="personal vlogs, one-off viral stunts or brands with nothing to sell yet.",
+    ctas=[btn("Apply for a spot <small>&middot; free</small>", "#apply", "acc")],
     fine="Applying is free. You get the price before anything is connected.",
     panel=panel, fit=True,
 )

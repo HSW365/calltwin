@@ -177,7 +177,15 @@ qa = [
     ("Can I sign up without filling in a form?", f'Yes. Call <a class="tlink" href="{TEL}">{TEL_TXT}</a> and we will sign you up on the call.'),
 ]
 
+first = ('<div class="first-build"><div>' + sec_head("Our first client: New Ark.",
+         "New Ark Plumbing, Heating &amp; Air Conditioning is a shop in Phillipsburg, New Jersey. HSW365 built their website and put CallTwin on their business line.")
+         + checks(["Website live at ark-hvac.com", "CallTwin on the business line, with missed-call alerts sent to the owner", "A talk-or-type chat helper on the site for customers"])
+         + '<p style="margin-top:22px"><a class="btn btn-line" href="https://ark-hvac.com/" rel="noopener">See the New Ark site</a></p></div>'
+         + ticket("First client", "LIVE", [("Business", "New Ark Plumbing, Heating &amp; Air Conditioning"), ("Where", "Phillipsburg, NJ"),
+                                          ("Built", "Website and CallTwin"), ("Site", "ark-hvac.com")]) + '</div>')
+
 body = (hero(s)
+        + sec("first", first, tint=True)
         + sec("does", sec_head("One receptionist. Four jobs.", "CallTwin does the front desk work that gets dropped when you are busy: it answers, writes the job down, sorts what is urgent and gets the estimate out.") + does)
         + sec("how", sec_head("Live the day you sign up.", "There is nothing to install and no new number to hand out. You forward the line you already have.") + how, tint=True)
         + sec("who", who)

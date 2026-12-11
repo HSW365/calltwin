@@ -435,3 +435,5 @@ footer{border-top:1px solid var(--line);background:#050508;padding:clamp(44px,5v
 .hero-ctas.one .btn small{font-size:15px;font-weight:600;opacity:.78;margin-left:2px}
 .hero-grid:has(.fitcard){padding-top:clamp(40px,5vw,72px)}
 .hero-grid:has(.fitcard) h1.fit{font-size:clamp(50px,6.2vw,100px);line-height:.9}
+.first-build{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(24px,4vw,56px);align-items:center}
+@media (max-width:860px){.first-build{grid-template-columns:1fr}}

@@ -122,7 +122,7 @@ def town_faq(t, c):
             (f"Do you answer emergency calls in {t} at night and on weekends?", "Yes. Calls and messages are answered 24 hours a day, 7 days a week, and emergencies go to the front of the line."),
             (f"Do you work on commercial buildings in {t}?", "Yes. New Ark serves residential and commercial customers for plumbing, heating, air conditioning, geothermal and fire sprinkler systems."),
             ("Is New Ark licensed?", f"Yes. New Ark is licensed and insured in New Jersey: {LIC}."),
-            ("How can I pay?", "Pay by Zelle, Cash App or card. Written estimates can be reviewed and approved online.")]
+            ("How can I pay?", "Pay by Zelle, Cash App or card.")]
 
 def faq_html(faq):
     return "<section><h2>Questions</h2>" + "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in faq) + "</section>"
@@ -196,7 +196,7 @@ FIRE_FAQ = [
   ("Why use one contractor for plumbing, HVAC and fire protection?", "Water, heat, air and fire lines share the same walls, ceilings and schedule. One contractor keeps them coordinated on new construction and renovations."),
   ("Do you work on commercial buildings?", "Yes. New Ark serves commercial and residential customers, including public and private sector clients."),
   ("A sprinkler head is leaking. What should I do?", f"If there is any sign of fire or smoke, get out and call 911. If it is only a leak, shut off the sprinkler supply valve if you know where it is, then call {PHONE}. Calls are answered 24/7."),
-  ("How do I get an estimate?", f"Call {PHONE}, message us, or request a free written estimate online. Tell us the building type and whether it is new construction or a renovation."),
+  ("How do I get an estimate?", f"Call {PHONE}, message us, or send the contact form for a free estimate. Tell us the building type and whether it is new construction or a renovation."),
 ]
 
 def fire():

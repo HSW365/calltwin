@@ -11,7 +11,7 @@ SITE = "https://hsw365.github.io/calltwin/newark"
 PHONE, TEL = "888-206-7491", "+18882067491"
 NAME = "New Ark Plumbing, Heating & Air Conditioning"
 ADDR = {"street": "412 Firth St", "city": "Phillipsburg", "state": "NJ", "zip": "08865"}
-ESTIMATE = "https://hsw365.github.io/calltwin/newark-preview.html#estimate"
+ESTIMATE = "https://ark-hvac.com/#book"
 COUNTIES = ["Warren", "Hunterdon", "Sussex", "Morris", "Somerset"]
 TOWNS = ["Phillipsburg", "Washington", "Hackettstown", "Clinton", "Flemington"]
 
@@ -41,9 +41,9 @@ SERVICES = [
    "title": f"Plumber Phillipsburg NJ | Residential & Commercial Plumbing | New Ark {PHONE}",
    "h1": "Plumbing for homes and businesses across Western New Jersey.",
    "lede": "Kitchens, bathrooms, common areas and exteriors: New Ark handles plumbing installations and repairs for residential and commercial customers, with four decades of industry experience.",
-   "do": ["Tell us what you need: repair, replacement or a new installation.", "Have your address and a good callback number ready.", "Call " + PHONE + " or request a written estimate online."],
+   "do": ["Tell us what you need: repair, replacement or a new installation.", "Have your address and a good callback number ready.", "Call " + PHONE + " or message us for a free estimate."],
    "list": ["Kitchen and bathroom plumbing", "Fixture installation and repair", "Pipe repair and replacement", "Exterior plumbing", "Commercial plumbing and common areas", "New construction plumbing"],
-   "faq": [("Do you do commercial work?", "Yes, New Ark serves commercial and residential clients."), ("Can I get a written estimate?", "Yes. Request one online and we'll send it for you to review and approve.")]},
+   "faq": [("Do you do commercial work?", "Yes, New Ark serves commercial and residential clients."), ("Can I get a written estimate?", "Yes. Call 888-206-7491 or message us and we'll set up a free estimate.")]},
   {"slug": "heating-furnace-boiler", "name": "Heating", "color": "#F2C200",
    "title": f"Heating Repair Phillipsburg NJ | No Heat? Call {PHONE} | New Ark",
    "h1": "No heat? New Ark answers the call, day or night.",
@@ -62,7 +62,7 @@ SERVICES = [
    "title": f"Geothermal Heating & Cooling NJ | Installation & Retrofit | New Ark {PHONE}",
    "h1": "Geothermal heating and cooling in New Jersey.",
    "lede": "Geothermal systems are efficient, environmentally friendly and don't burn fossil fuels. New Ark installs them in new construction, retrofits existing homes, and adds auxiliary heating.",
-   "do": ["Tell us whether it's new construction or an existing home.", "Have the approximate square footage and your current heating system handy.", "Call " + PHONE + " or request an estimate online."],
+   "do": ["Tell us whether it's new construction or an existing home.", "Have the approximate square footage and your current heating system handy.", "Call " + PHONE + " or message us for a free estimate."],
    "list": ["Geothermal for new construction", "Retrofitting existing homes", "Auxiliary heating", "Service on existing geothermal systems"],
    "faq": [("Is geothermal right for my house?", "It depends on the property and the current system. Call and we'll talk it through."), ("Do you service geothermal systems you didn't install?", "Call and tell us what you have.")]},
   {"slug": "fire-sprinklers", "name": "Fire Protection & Sprinklers", "color": "#C8102E",
@@ -133,7 +133,7 @@ def service_page(s):
     url = f"{SITE}/{s['slug']}.html"
     ld = business_ld() + faq_ld(s["faq"])
     body = f"""<span class="tag" style="background:{s['color']}">{e(s['name'])}</span><h1>{e(s['h1'])}</h1><p class="lede">{e(s['lede'])}</p>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0"><a class="call" href="tel:{TEL}">Call {PHONE}</a><a class="alt" href="{ESTIMATE}">Request a written estimate</a></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0"><a class="call" href="tel:{TEL}">Call {PHONE}</a><a class="alt" href="{ESTIMATE}">Request a visit</a></div>
 <section class="grid"><div class="card"><h2>What we handle</h2><ul>{"".join(f"<li>{e(x)}</li>" for x in s["list"])}</ul></div>
 <div class="card"><h2>What to do right now</h2><ol>{"".join(f"<li>{e(x)}</li>" for x in s["do"])}</ol></div></section>
 {cta_band()}<section><h2>Questions</h2>{"".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in s["faq"])}</section>
@@ -148,7 +148,7 @@ def town_page(t):
     body = f"""<span class="tag" style="background:var(--ink)">{e(t)}, NJ</span><h1>Plumber and HVAC contractor serving {e(t)}, NJ.</h1><p class="lede">{e(lede)}</p>
 <div style="margin:18px 0"><a class="call" href="tel:{TEL}">Call {PHONE}</a></div>
 <section><h2>Services in {e(t)}</h2><div class="grid">{cards}</div></section>{cta_band()}
-<section><h2>Why {e(t)} calls New Ark</h2><ul><li>Plumbing, heating, cooling, geothermal and fire protection from one contractor.</li><li>Every call answered 24/7, emergencies first.</li><li>Written estimates you can review and approve online.</li><li>Pay by Zelle, Cash App or card.</li><li>Licensed and insured in New Jersey, with four decades of industry experience.</li></ul></section>"""
+<section><h2>Why {e(t)} calls New Ark</h2><ul><li>Plumbing, heating, cooling, geothermal and fire protection from one contractor.</li><li>Every call answered 24/7, emergencies first.</li><li>Pay by Zelle, Cash App or card.</li><li>Licensed and insured in New Jersey, with four decades of industry experience.</li></ul></section>"""
     return head(title, lede[:155], url, business_ld()) + body + foot()
 
 def home_page():
@@ -157,7 +157,7 @@ def home_page():
     lede = "Plumbing, heating and cooling, geothermal and fire protection for homes and businesses across Warren, Hunterdon, Sussex, Morris and Somerset counties. Every call answered, day or night."
     cards = "".join(f'<a class="card" style="text-decoration:none;color:inherit;border-left:6px solid {s["color"]}" href="{SITE}/{s["slug"]}.html"><h3>{e(s["name"])}</h3><div style="color:var(--ink2)">{e(s["lede"][:110])}...</div></a>' for s in SERVICES)
     body = f"""<span class="tag" style="background:var(--g)">Phillipsburg, NJ</span><h1>Water, heat, air and fire. One contractor. Answered 24/7.</h1><p class="lede">{e(lede)}</p>
-<div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0"><a class="call" href="tel:{TEL}">Call {PHONE}</a><a class="alt" href="{ESTIMATE}">Request a written estimate</a></div>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0"><a class="call" href="tel:{TEL}">Call {PHONE}</a><a class="alt" href="{ESTIMATE}">Request a visit</a></div>
 <section><h2>Services</h2><div class="grid">{cards}</div></section>{cta_band()}"""
     return head(title, lede[:155], url, business_ld()) + body + foot()
 

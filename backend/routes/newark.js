@@ -3,8 +3,6 @@
  *
  *   POST /api/newark/notify     alert the owner by text (SignalWire SMS) and email together. Auth: x-newark-key header.
  *   POST /api/newark/voicemail  SignalWire <Record> callback -> saves a job ticket in the portal.
- *   POST /api/newark/estimates-access  owner PIN -> private AI Estimates & Proposals workspace link (owner only).
- *   POST /api/newark/proposal/*        owner PIN -> proposal maker: save/list, PDF, email, AI write-up (routes/newarkProposal.js).
  *   helpers used by routes/inbound.js: ownerContact(), fallbackXml()
  *
  * Env: NEWARK_HOOK_KEY (shared with the Supabase "newark" function),
@@ -15,10 +13,7 @@ const express = require("express");
 const axios = require("axios");
 
 const router = express.Router();
-// The proposal maker parses its own bodies (large photo uploads); everything else keeps the small default.
-const json = express.json(), form = express.urlencoded({ extended: false });
-router.use((req, res, next) => (req.path.startsWith("/proposal") ? next() : json(req, res, next)));
-router.use((req, res, next) => (req.path.startsWith("/proposal") ? next() : form(req, res, next)));
+router.use(express.json(), express.urlencoded({ extended: false }));
 
 const NEWARK_API = process.env.NEWARK_API || "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/newark";
 const hookKey = () => process.env.NEWARK_HOOK_KEY || "";
@@ -300,43 +295,6 @@ router.post("/voicemail", async (req, res) => {
   }
 });
 
-// ---------- Estimates & Proposals: owner only ----------
-// The owner's portal PIN is checked against the New Ark portal first; only then is his private
-// AI Estimates workspace link handed back. No PIN, no access. Wrong PINs are rate limited per IP.
-const SITE_ORIGINS = [/^https:\/\/(www\.)?ark-hvac\.com$/, /^https:\/\/newark-ark\.onrender\.com$/, /^https:\/\/hsw365\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
-const estTries = new Map(); // ip -> [timestamps of failed tries]
-function siteCors(req, res, next) {
-  const o = req.get("origin") || "";
-  if (SITE_ORIGINS.some((r) => r.test(o))) { res.set("Access-Control-Allow-Origin", o); res.set("Vary", "Origin"); }
-  res.set("Access-Control-Allow-Headers", "content-type");
-  res.set("Access-Control-Allow-Methods", "POST, OPTIONS");
-  res.set("Access-Control-Expose-Headers", "content-disposition");
-  res.set("Cache-Control", "no-store");
-  if (req.method === "OPTIONS") return res.sendStatus(204);
-  next();
-}
-// Owner-only gate: the owner's portal PIN (body.pin) must check out against the New Ark portal.
-// Wrong PINs are locked out per IP: 6 per 15 minutes.
-async function ownerPin(req, res, next) {
-  const ipAddr = String(req.headers["x-forwarded-for"] || req.ip || "").split(",")[0].trim();
-  const now = Date.now();
-  const fails = (estTries.get(ipAddr) || []).filter((t) => now - t < 15 * 60000);
-  if (fails.length >= 6) return res.status(429).json({ ok: false, error: "Too many tries. Wait 15 minutes and try again." });
-  const pin = String((req.body && req.body.pin) || "");
-  const fail = (code, error) => { fails.push(now); estTries.set(ipAddr, fails); return res.status(code).json({ ok: false, error }); };
-  if (!/^\d{6,10}$/.test(pin)) return fail(401, "Sign in to your owner dashboard first.");
-  try {
-    const r = await axios.post(NEWARK_API, JSON.stringify({ a: "login", pin }), { headers: { "Content-Type": "application/json" }, timeout: 8000, validateStatus: () => true });
-    if (!r.data || r.data.ok !== true) return fail(401, "That PIN isn't right. Sign in again.");
-    req.owner = (r.data && r.data.settings) || {};
-  } catch (e) {
-    console.error("[newark] owner PIN check failed:", e.message);
-    return res.status(502).json({ ok: false, error: "Couldn't check your PIN. Try again in a minute." });
-  }
-  estTries.delete(ipAddr);
-  next();
-}
-router.use("/estimates-access", siteCors);
 // SignalWire <Dial action> for the 888 line: if the owner didn't pick up, text him the caller's number.
 router.post("/missed-call", async (req, res) => {
   const p = { ...req.query, ...req.body };
@@ -440,20 +398,7 @@ async function ensureCoverRouting() {
   console.log("[newark] cover routing:", JSON.stringify(coverState));
 }
 
-router.post("/estimates-access", ownerPin, async (req, res) => {
-  try {
-    const hit = await require("../estimate/routes").settingsBySite("newark");
-    if (!hit) return res.status(404).json({ ok: false, error: "Estimates aren't switched on for New Ark yet. Text (856) 796-8081." });
-    const site = (process.env.CALLTWIN_SITE || "https://hsw365.github.io/calltwin").replace(/\/$/, "");
-    res.json({ ok: true, url: `${site}/estimate.html?k=${encodeURIComponent(hit.client.portalKey)}` });
-  } catch (e) {
-    console.error("[newark] estimates-access lookup failed:", e.message);
-    res.status(500).json({ ok: false, error: "Something went wrong. Try again." });
-  }
-});
-
-// Proposal / estimate / invoice maker (owner only): fill-in form -> priced PDF to email, print or fax.
-router.use("/proposal", siteCors, require("./newarkProposal")(ownerPin));
+// Estimates and proposals are not part of the New Ark site. They live only in HSW365 AI Estimate (Estimates365).
 
 // Website chat (text only). Has its own JSON + CORS handling.
 router.use("/chat", require("./newarkChat"));

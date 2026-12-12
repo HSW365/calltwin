@@ -96,11 +96,25 @@ router.get("/audio", async (req, res) => {
   if (typeof u !== "string" || !isRecording(u) || !valid(u, s)) return res.status(404).send("Not found");
   const id = process.env.SIGNALWIRE_PROJECT_ID, token = process.env.SIGNALWIRE_API_TOKEN;
   try {
-    let r = await fetch(u, { signal: AbortSignal.timeout(20000) });
-    if (!r.ok && id && token) r = await fetch(u, { headers: { Authorization: "Basic " + Buffer.from(`${id}:${token}`).toString("base64") }, signal: AbortSignal.timeout(20000) });
-    if (!r.ok) return res.status(502).send("Recording unavailable");
-    const buf = Buffer.from(await r.arrayBuffer());
-    res.set({ "Content-Type": "audio/mpeg", "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600" });
+    // SignalWire RecordingUrl may be returned as "...wav.mp3". That suffixed URL can 403,
+    // while the underlying "...wav" URL works. Mirror voicemailNotes.download's fallback.
+    const urls = [u, /\.wav\.mp3$/i.test(u) ? u.replace(/\.mp3$/i, "") : null].filter(Boolean);
+    const headers = id && token
+      ? [{}, { Authorization: "Basic " + Buffer.from(`${id}:${token}`).toString("base64") }]
+      : [{}];
+    let recording = null;
+    for (const candidate of urls) {
+      for (const h of headers) {
+        const r = await fetch(candidate, { headers: h, signal: AbortSignal.timeout(20000) });
+        if (r.ok) { recording = r; break; }
+      }
+      if (recording) break;
+    }
+    if (!recording) return res.status(502).send("Recording unavailable");
+    const buf = Buffer.from(await recording.arrayBuffer());
+    if (!buf.length) return res.status(502).send("Recording unavailable");
+    const contentType = buf.subarray(0, 4).toString() === "RIFF" ? "audio/wav" : "audio/mpeg";
+    res.set({ "Content-Type": contentType, "Accept-Ranges": "bytes", "Cache-Control": "private, max-age=3600" });
     const m = /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || "");
     if (m && Number(m[1]) < buf.length) {
       const start = Number(m[1]), end = Math.min(m[2] ? Number(m[2]) : buf.length - 1, buf.length - 1);

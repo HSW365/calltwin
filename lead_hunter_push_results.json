@@ -1,5 +1,34 @@
 {
   "calltwin_token_configured": true,
   "calltwin_campaign_configured": true,
-  "results": []
+  "results": [
+    {
+      "businessName": "Burrata Havertown",
+      "pushed": true
+    },
+    {
+      "businessName": "Chaiya Thai & Asian Fusion",
+      "pushed": true
+    },
+    {
+      "businessName": "Mark Anthony's Paisano's",
+      "pushed": true
+    },
+    {
+      "businessName": "Jalape\u00f1os & Salads Inc.",
+      "pushed": true
+    },
+    {
+      "businessName": "Lim Fongs",
+      "pushed": true
+    },
+    {
+      "businessName": "JD African Restaurant",
+      "pushed": true
+    },
+    {
+      "businessName": "Tandoori hut",
+      "pushed": true
+    }
+  ]
 }

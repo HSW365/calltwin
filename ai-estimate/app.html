@@ -562,9 +562,21 @@ async function openPlans(why) {
   if (live) { const p = PLANS.plans.find((x) => x.key === ME.plan); $("#topupGrid").innerHTML = `<div class="pc"><h4>${PLANS.topupQty} extra</h4><div class="pr">${usd(p.overCents * PLANS.topupQty)}</div><p>${PLANS.topupQty} more estimates at your plan rate (${usd(p.overCents)} each).</p><button class="btn btn-line" data-buy="topup:${p.key}">Add ${PLANS.topupQty}</button></div>`; }
   $$("#planOv [data-buy]").forEach((b) => (b.onclick = async () => {
     const [kind, ...kr] = b.dataset.buy.split(":"), key = kr.join(":"); b.disabled = true; say($("#planMsg"), "Opening secure checkout…", true);
-    try { const j = await call("/checkout", { kind, key }); location.href = j.url; } catch (e) { say($("#planMsg"), e.message, false); b.disabled = false; }
+    try { const j = await call("/checkout", { kind, key }); location.href = j.url; } catch (e) { b.disabled = false; payOther(kind, key); }
   }));
   say($("#planMsg"), ""); $("#planOv").hidden = false;
+}
+// When online card checkout is off: card, Apple Pay or PayPal on the hsw365.net store for monthly plans, plus Cash App and Zelle for anything.
+const STORE_PLAN = { solo: "49124503355553", crew: "49124503388321", pro: "49124503421089", commercial: "49124503453857" };
+function payOther(kind, key) {
+  const who = (ME && ME.email) || (COMPANY && COMPANY.email) || "";
+  const note = who ? ` Put ${esc(who)} in the payment note.` : " Put your account email in the payment note.";
+  const card = kind === "plan" && STORE_PLAN[key]
+    ? `<a class="btn btn-go" href="https://hsw365.net/cart/${STORE_PLAN[key]}:1${who ? "?checkout[email]=" + encodeURIComponent(who) : ""}" target="_blank" rel="noopener">Pay by card</a> `
+    : "";
+  const m = $("#planMsg");
+  m.innerHTML = `${card}Or send it by Cash App to <b>$hsw365</b> or by Zelle to <b>856-796-8081</b> (HSW365 Media LLC).${note} We turn it on as soon as the payment is matched.`;
+  m.className = "msg ok";
 }
 $("#creditBtn").onclick = () => openPlans(); $("#billBtn").onclick = () => openPlans();
 $("#planClose").onclick = () => ($("#planOv").hidden = true);

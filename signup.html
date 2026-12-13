@@ -128,7 +128,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 
           <div class="sec">Pay the $500 setup (and $99/month after 14 days) with</div>
           <div class="pay">
-            <div class="opt"><input type="radio" name="payMethod" id="pCard" value="card" checked><label for="pCard"><b>Card</b><small>$500 today, $99/mo auto-billed after 14 days</small></label></div>
+            <div class="opt"><input type="radio" name="payMethod" id="pCard" value="card" checked><label for="pCard"><b>Card</b><small>$500 today by card, Apple Pay or PayPal. $99/mo starts after 14 days</small></label></div>
             <div class="opt"><input type="radio" name="payMethod" id="pZelle" value="zelle"><label for="pZelle"><b>Zelle</b><small>Send $500 now, then monthly, to 856-796-8081</small></label></div>
             <div class="opt"><input type="radio" name="payMethod" id="pCash" value="cashapp"><label for="pCash"><b>Cash App</b><small>Send $500 now, then monthly, to $hsw365</small></label></div>
           </div>
@@ -157,6 +157,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 
 </div>
 <script>
 const API = "https://calltwin.onrender.com/api/clients";
+const STORE_CARD = "https://hsw365.net/cart/47287524851873:1";
 const $ = (s) => document.querySelector(s);
 const digits = (s) => String(s || "").replace(/\D/g, "");
 const err = (t) => { const m = $("#msg"); m.textContent = t; m.classList.add("show"); };
@@ -216,8 +217,9 @@ async function poll(k, n) {
 async function addCard(k) {
   const b = $("#cardBtn"); b.disabled = true; b.textContent = "Opening secure checkout...";
   const j = await (await fetch(API + "/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ k }) })).json().catch(() => ({}));
-  if (j.url) location.href = j.url;
-  else { b.disabled = false; b.textContent = "Pay $500 setup"; alert(j.error || "Card checkout isn't available right now. Pick Zelle or Cash App from your dashboard."); }
+  if (j.url) { location.href = j.url; return; }
+  // Card on the hsw365.net store (card, Apple Pay, PayPal): CallTwin Pro, $500 setup. Your key rides along so the payment matches your account.
+  location.href = STORE_CARD + "?attributes[calltwin_key]=" + encodeURIComponent(k);
 }
 </script>
 <script src="https://calltwin.onrender.com/owner-signin.js" defer></script>

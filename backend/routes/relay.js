@@ -159,6 +159,26 @@ router.post("/call", async (req, res) => {
   }
 });
 
+// Read-only: what iRun's calls cost (SignalWire's own price per call), for the owner's call log.
+router.post("/call-costs", async (req, res) => {
+  const sids = (Array.isArray((req.body || {}).sids) ? req.body.sids : []).filter((x) => /^[\w-]{10,64}$/.test(String(x))).slice(0, 100);
+  try {
+    const { RestClient } = require("@signalwire/compatibility-api");
+    const sw = RestClient(env("SIGNALWIRE_PROJECT_ID"), env("SIGNALWIRE_API_TOKEN"), { signalwireSpaceUrl: swSpace() });
+    const out = [];
+    for (const sid of sids) {
+      try {
+        const c = await sw.calls(sid).fetch();
+        if (c.from !== IRUN_FROM()) continue; // only calls from the iRun line
+        out.push({ sid, status: c.status, duration: Number(c.duration || 0), price: c.price == null ? null : Math.abs(Number(c.price)), unit: c.priceUnit || "USD" });
+      } catch (e) { out.push({ sid, error: String(e.message).slice(0, 80) }); }
+    }
+    res.json({ calls: out });
+  } catch (e) {
+    res.status(502).json({ error: String(e.message).slice(0, 200) });
+  }
+});
+
 router.post("/chat", async (req, res) => {
   const b = req.body || {};
   const base = env("CHAT_BASE_URL").replace(/\/+$/, ""), model = env("CHAT_MODEL").split(",").map((s) => s.trim()).filter(Boolean)[0];

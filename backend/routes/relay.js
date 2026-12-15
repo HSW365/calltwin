@@ -7,6 +7,7 @@
  *   POST /api/relay/send    { to, subject, html, text, inReplyTo }  -> { ok, messageId }
  *   GET  /api/relay/inbox?days=3                                     -> { messages: [{ messageId, from, subject, date, text }] }
  *   GET  /api/relay/health                                           -> { ready, user }
+ *   POST /api/relay/lookup | /call | /chat  (iRun Calls, see below)
  *
  * Auth: header x-relay-token must equal env RELAY_TOKEN. Without RELAY_TOKEN set, every call is refused.
  */
@@ -98,6 +99,78 @@ router.get("/inbox", async (req, res) => {
     try { await client.logout(); } catch (_) {}
     console.error("[relay] inbox failed:", String(e.message).slice(0, 200));
     res.status(502).json({ error: String(e.message).slice(0, 300) });
+  }
+});
+
+/* ---------------- iRun Calls (AI sales caller in HSW365/iRUN) ----------------
+ * iRun runs its caller on GitHub Actions and a Supabase function; it uses this server's SignalWire login and
+ * AI provider so no second set of keys is needed.
+ *   POST /api/relay/lookup { phone }                 -> { linetype }   carrier check (landline / wireless / voip)
+ *   POST /api/relay/call   { to, url, statusUrl }    -> { sid }        outbound call from the iRun line only,
+ *                                                                       answered by the iRun voice function only
+ *   POST /api/relay/chat   { system, messages }      -> { text }       one reply from this server's AI provider
+ */
+const IRUN_VOICE = "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/irun-voice?";
+const IRUN_FROM = () => env("IRUN_CALL_FROM") || "+18882067491";
+const swSpace = () => (env("SIGNALWIRE_SPACE") || env("SIGNALWIRE_SPACE_URL")).replace(/^https?:\/\//, "").replace(/\/+$/, "");
+const swAuth = () => ({ username: env("SIGNALWIRE_PROJECT_ID"), password: env("SIGNALWIRE_API_TOKEN") });
+const e164 = (raw) => { let d = String(raw || "").replace(/\D/g, ""); if (d.length === 11 && d[0] === "1") d = d.slice(1); return d.length === 10 && /^[2-9]\d{2}[2-9]/.test(d) ? "+1" + d : null; };
+let irunCalls = []; // timestamps, to cap the dial rate
+
+router.post("/lookup", async (req, res) => {
+  const phone = e164((req.body || {}).phone);
+  if (!phone) return res.status(400).json({ error: "bad phone" });
+  if (!swSpace() || !env("SIGNALWIRE_PROJECT_ID") || !env("SIGNALWIRE_API_TOKEN")) return res.status(503).json({ error: "SignalWire not configured" });
+  try {
+    const axios = require("axios");
+    const r = await axios.get(`https://${swSpace()}/api/relay/rest/lookup/phone_number/${encodeURIComponent(phone)}`,
+      { params: { include: "carrier" }, auth: swAuth(), timeout: 20000 });
+    res.json({ linetype: String((r.data && r.data.carrier && r.data.carrier.linetype) || "").toLowerCase() || "unknown" });
+  } catch (e) {
+    const st = (e.response && e.response.status) || 502;
+    console.error("[relay] lookup failed:", st, String(e.message).slice(0, 160));
+    res.status(st === 401 || st === 403 ? 502 : st).json({ error: "lookup failed", status: st });
+  }
+});
+
+router.post("/call", async (req, res) => {
+  const b = req.body || {};
+  const to = e164(b.to), url = String(b.url || ""), statusUrl = String(b.statusUrl || "");
+  if (!to) return res.status(400).json({ error: "bad number" });
+  if (!url.startsWith(IRUN_VOICE) || (statusUrl && !statusUrl.startsWith(IRUN_VOICE))) return res.status(400).json({ error: "calls may only be answered by the iRun voice function" });
+  const now = Date.now();
+  irunCalls = irunCalls.filter((t) => now - t < 3600e3);
+  if (irunCalls.length >= Number(env("IRUN_CALLS_PER_HOUR") || 60)) return res.status(429).json({ error: "hourly call cap reached" });
+  try {
+    const { RestClient } = require("@signalwire/compatibility-api");
+    const sw = RestClient(env("SIGNALWIRE_PROJECT_ID"), env("SIGNALWIRE_API_TOKEN"), { signalwireSpaceUrl: swSpace() });
+    const call = await sw.calls.create({
+      to, from: IRUN_FROM(), url, method: "POST", machineDetection: "Enable", timeout: 25,
+      ...(statusUrl ? { statusCallback: statusUrl, statusCallbackMethod: "POST", statusCallbackEvent: ["completed"] } : {}),
+    });
+    irunCalls.push(now);
+    res.json({ sid: call.sid });
+  } catch (e) {
+    console.error("[relay] call failed:", String(e.message).slice(0, 200));
+    res.status(502).json({ error: String(e.message).slice(0, 200) });
+  }
+});
+
+router.post("/chat", async (req, res) => {
+  const b = req.body || {};
+  const base = env("CHAT_BASE_URL").replace(/\/+$/, ""), model = env("CHAT_MODEL").split(",").map((s) => s.trim()).filter(Boolean)[0];
+  if (!base || !model) return res.status(503).json({ error: "no AI provider" });
+  const messages = Array.isArray(b.messages) ? b.messages.slice(-24).map((m) => ({ role: m && m.role === "assistant" ? "assistant" : "user", content: String((m && m.content) || "").slice(0, 2000) })) : [];
+  try {
+    const axios = require("axios");
+    const r = await axios.post(`${base}/chat/completions`, {
+      model, max_tokens: Math.min(Number(b.max_tokens) || 300, 600), temperature: 0.5,
+      messages: [{ role: "system", content: String(b.system || "").slice(0, 12000) }, ...messages],
+    }, { headers: { "content-type": "application/json", ...(env("CHAT_API_KEY") ? { Authorization: `Bearer ${env("CHAT_API_KEY")}` } : {}) }, timeout: Math.min(Number(b.timeout_ms) || 8000, 15000) });
+    res.json({ text: String((r.data.choices && r.data.choices[0] && r.data.choices[0].message && r.data.choices[0].message.content) || "").trim(), model });
+  } catch (e) {
+    console.error("[relay] chat failed:", (e.response && e.response.status) || "", String(e.message).slice(0, 160));
+    res.status(502).json({ error: "ai failed" });
   }
 });
 

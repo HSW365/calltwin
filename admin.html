@@ -36,7 +36,7 @@ a{color:var(--cyan)}
 <div class="wrap">
   <h1>CallTwin Admin</h1>
   <div class="muted">Every business that signed up through your link. Signup link to send: <a href="signup.html" id="link">signup.html</a></div>
-  <div class="bar"><span class="vip" id="vip" data-hsw-vip>VIP · Owner</span><input id="key" type="password" placeholder="Admin key" data-hsw-paywall><button class="btn pri" id="go" data-hsw-paywall>Open</button><button class="btn" id="copy">Copy signup link</button><span class="muted" id="msg"></span></div>
+  <div class="bar"><span class="vip" id="vip" data-hsw-vip>VIP · Owner</span><button class="btn pri" id="go" data-hsw-paywall>Owner login with PIN</button><button class="btn" id="copy">Copy signup link</button><span class="muted" id="msg"></span></div>
   <div id="app" hidden>
     <div class="kpis"><div class="kpi"><b id="kAll">0</b><span class="muted">Businesses</span></div><div class="kpi"><b id="kTrial">0</b><span class="muted">On trial</span></div><div class="kpi"><b id="kPaid">0</b><span class="muted">Paying</span></div><div class="kpi"><b id="kMrr">$0</b><span class="muted">Monthly revenue</span></div></div>
     <form class="add" id="addForm">
@@ -68,12 +68,11 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const signupUrl = new URL("signup.html", location.href).href;
 $("#link").textContent = signupUrl; $("#link").href = signupUrl;
 $("#copy").onclick = async () => { try { await navigator.clipboard.writeText(signupUrl); $("#msg").textContent = "Copied."; } catch { $("#msg").textContent = signupUrl; } };
-let KEY = ""; try { KEY = sessionStorage.getItem("ct_admin") || ""; } catch {}
-// HSW365 owner signed in with the PIN: the server re-checks this session token instead of asking for the admin key.
+try { sessionStorage.removeItem("ct_admin"); } catch {}
+// Owner sign in is PIN only: the HSW365 Owner login session token goes in x-hsw-owner and the server re-checks it.
 let OWNER = null;
-const H = () => (OWNER ? { "x-hsw-owner": OWNER } : { "x-admin-key": KEY });
-$("#key").value = KEY;
-$("#go").onclick = () => { KEY = $("#key").value.trim(); try { sessionStorage.setItem("ct_admin", KEY); } catch {} load(); };
+const H = () => ({ "x-hsw-owner": OWNER || "" });
+$("#go").onclick = () => { if (window.hswOwner) window.hswOwner.open(); };
 async function load() {
   $("#msg").textContent = "Loading...";
   const j = await (await fetch(API, { headers: H() })).json().catch(() => ({ ok: false, error: "Server waking up. Try again in 30s." }));
@@ -117,14 +116,10 @@ $("#addForm").addEventListener("submit", async (e) => {
 });
 function owner(on, token) {
   OWNER = on ? token : null;
-  if (OWNER || KEY) load();
+  if (OWNER) load();
   else { $("#app").hidden = true; $("#msg").textContent = ""; }
 }
 window.addEventListener("hsw-owner", (e) => owner(!!(e.detail && e.detail.owner), e.detail && e.detail.token));
-document.addEventListener("DOMContentLoaded", () => {
-  const r = window.HSW_OWNER_READY;
-  if (r) r.then((ok) => { if (!ok && KEY) load(); }); else if (KEY) load();
-});
 </script>
 <script src="owner-login.js?v=3" defer></script>
 </body>

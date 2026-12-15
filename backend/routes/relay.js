@@ -145,7 +145,10 @@ router.post("/call", async (req, res) => {
     const { RestClient } = require("@signalwire/compatibility-api");
     const sw = RestClient(env("SIGNALWIRE_PROJECT_ID"), env("SIGNALWIRE_API_TOKEN"), { signalwireSpaceUrl: swSpace() });
     const call = await sw.calls.create({
-      to, from: IRUN_FROM(), url, method: "POST", machineDetection: "Enable", timeout: 25,
+      // Async machine detection: Maya greets the moment a person picks up (no dead air), and an answering
+      // machine is reported to the status URL so the iRun function can end that call.
+      to, from: IRUN_FROM(), url, method: "POST", timeout: 25, machineDetection: "Enable",
+      ...(statusUrl ? { asyncAmd: "true", asyncAmdStatusCallback: statusUrl + "&amd=1", asyncAmdStatusCallbackMethod: "POST" } : {}),
       ...(statusUrl ? { statusCallback: statusUrl, statusCallbackMethod: "POST", statusCallbackEvent: ["completed"] } : {}),
     });
     irunCalls.push(now);

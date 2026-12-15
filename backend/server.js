@@ -52,9 +52,10 @@ app.use("/api/estimator", estimatorRoutes);
 // Mail relay for the HSW365 Sales Autopilot on iRun (sends/reads through this server's Gmail). Auth: x-relay-token.
 app.use("/api/relay", relayRoutes);
 app.use("/api/demo-call", demoCallRoutes);
-// Owner sign in shared by every HSW365 app (email code -> 12h token).
+// Owner sign in shared by every HSW365 app: PIN only (the old email-code routes answer 410).
 app.use("/api/owner", ownerRoutes);
-// Drop-in Owner Sign In tab script used by every app.
+// Drop-in owner scripts: owner-signin.js (old address, now loads the PIN login) and owner-login.js (PIN).
+app.get("/owner-login.js", (req, res) => { res.set("Cache-Control", "public, max-age=300"); res.type("application/javascript").sendFile(path.join(__dirname, "public/owner-login.js")); });
 app.get("/owner-signin.js", (req, res) => { res.set("Cache-Control", "public, max-age=300"); res.type("application/javascript").sendFile(path.join(__dirname, "public/owner-signin.js")); });
 app.use(express.json());
 app.use("/audio", express.static(path.join(__dirname, "public/audio")));

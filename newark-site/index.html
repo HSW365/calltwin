@@ -676,7 +676,7 @@ footer .logo small{color:#9fb3c8}
             <p>We specialize in commercial and residential installations of complete plumbing systems, with a focus on quality and reliability and strong attention to detail. The number of repeat clients and positive client references attests to our commitment to quality workmanship and client satisfaction.</p>
             <ul><li>Plumbing systems</li><li>Kitchens</li><li>Bathrooms</li><li>Common areas and exteriors</li><li>Water heaters</li><li>Drain and sewer lines</li></ul>
           </div>
-          <div class="trade-links"><a href="plumbing.html">Plumbing</a><a href="emergency-plumber.html">Emergency plumber</a><a href="water-heater-repair-replacement.html">Water heaters</a><a href="drain-sewer.html">Drain and sewer</a></div>
+          <div class="trade-links"><a href="plumbing.html">Plumbing</a><a href="emergency-plumber.html">Emergency plumber</a><a href="water-heater-repair-replacement.html">Water heaters</a><a href="drain-sewer.html">Drain cleaning and sewer line repair</a></div>
         </article>
 
         <article class="trade" id="t-hvac" role="tabpanel" aria-labelledby="tab-hvac">
@@ -782,6 +782,7 @@ footer .logo small{color:#9fb3c8}
     <div class="sheet">
       <div class="sheet-h"><h3>Request a visit</h3><span class="small">We call you back to confirm</span></div>
       <form class="form" id="leadForm" novalidate>
+        <p class="full small" id="leadContext" hidden></p>
         <div class="field"><label for="lName">Full name</label><input id="lName" name="name" autocomplete="name" required></div>
         <div class="field"><label for="lPhone">Phone</label><input id="lPhone" name="phone" type="tel" autocomplete="tel" required placeholder="(908) 555-0100"></div>
         <div class="field"><label for="lEmail">Email <em>(optional)</em></label><input id="lEmail" name="email" type="email" autocomplete="email"></div>
@@ -985,6 +986,7 @@ footer .logo small{color:#9fb3c8}
   </div>
 </div>
 
+<script src="lead-context.js"></script>
 <script type="module">
 const API = "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/newark";
 const $ = (s, r = document) => r.querySelector(s);
@@ -1044,15 +1046,20 @@ async function loadPublic() {
 loadPublic();
 
 // book a visit
+window.NewArkLeadContext?.preselect($("#leadForm"));
 $("#leadForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const f = e.target, msg = $("#leadMsg"), btn = $("button[type=submit]", f);
   const data = Object.fromEntries(new FormData(f));
   if (!data.name?.trim() || digits(data.phone).length < 10) return say(msg, "Add your name and a 10-digit phone number.", false);
   btn.disabled = true; btn.textContent = "Booking...";
-  const r = await api({ a: "lead", ...data });
+  let r;
+  try {
+    const attributed = window.NewArkLeadContext?.prepare(data) ?? data;
+    r = await api({ a: "lead", ...attributed });
+  } catch (_) { r = {ok: false, error: "We could not confirm your request. Please call 888-206-7491 or message us."}; }
   btn.disabled = false; btn.textContent = "Book my visit";
-  if (r.ok) { say(msg, `Booked. Your ticket is ${r.ticket}. We'll call ${fmtPhone(data.phone)} shortly to set a time${data.urgency === "Emergency" ? ". For an active emergency, message us in the chat now too." : "."}`, true); f.reset(); }
+  if (r.ok) { say(msg, `Request received. Your ticket is ${r.ticket}. We'll call ${fmtPhone(data.phone)} shortly to set a time${data.urgency === "Emergency" ? ". For an active emergency, message us in the chat now too." : "."}`, true); f.reset(); }
   else say(msg, r.error || "That didn't go through. Please message us in the chat instead.", false);
 });
 

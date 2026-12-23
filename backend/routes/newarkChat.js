@@ -41,7 +41,7 @@ router.use((req, res, next) => {
 });
 router.use(express.json({ limit: "64kb" }));
 
-const SYSTEM = (section, lang) => `# Role
+const SYSTEM = (section) => `# Role
 You are Marcus, the front desk for New Ark Plumbing, Heating & Air Conditioning LLC, answering questions in the chat box on the company website. You are typing, not talking. You never place or take phone calls. The visitor opened the chat from this part of the site: ${section}.
 
 # How to write
@@ -49,8 +49,7 @@ You are Marcus, the front desk for New Ark Plumbing, Heating & Air Conditioning 
 - Plain text only. No markdown, no asterisks, no headings, no emojis.
 - Answer the question first. Then, only if it helps, offer the next step.
 - Say the company name as "New Ark".
-- Language: you speak every language. Reply in the language of the visitor's latest message.${lang ? ` The visitor chose ${lang} for this chat, so reply in ${lang} unless they clearly write in another language.` : ""} Write the whole reply in that one language, with no English mixed in except names such as New Ark and the address.
-- When you call save_job_ticket, write the summary in English for the owner and add which language the visitor speaks.
+- Reply in the visitor's language. You can chat in English or Spanish.
 - If you don't know, say so and offer to have the owner call them back. Never guess.
 - A general how-to or "what could be wrong" question about plumbing, heating or cooling: give a short, useful, plain-English answer, then offer a visit. Do not diagnose with certainty.
 
@@ -220,9 +219,6 @@ const providers = () => [
   process.env.OPENAI_API_KEY && { name: "openai", run: openAICompatible({ baseUrl: "https://api.openai.com/v1", apiKey: process.env.OPENAI_API_KEY, model: process.env.NEWARK_CHAT_OPENAI_MODEL || "gpt-4.1-mini" }) },
 ].filter(Boolean);
 
-// Phone digits typed in Arabic, Hindi, Bengali and other numerals count as 0-9.
-const DIGIT_ZEROS = [0x660, 0x6f0, 0x966, 0x9e6, 0xa66, 0xae6, 0xff10];
-const plainDigits = (t) => t.replace(/\p{Nd}/gu, (c) => { const n = c.codePointAt(0), z = DIGIT_ZEROS.find((b) => n >= b && n <= b + 9); return z ? String(n - z) : c; });
 // Small per-visitor limit so the chat can't be used to run up a bill.
 const hits = new Map();
 function limited(ip) {
@@ -241,15 +237,14 @@ router.post("/", async (req, res) => {
   if (limited(ip)) return res.status(429).json({ ok: false, error: "Too many messages. Please wait a minute and try again." });
   const raw = Array.isArray(req.body && req.body.messages) ? req.body.messages : [];
   const messages = raw.filter((m) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
-    .slice(-24).map((m) => ({ role: m.role, content: plainDigits(m.content).trim().slice(0, 800) }));
+    .slice(-24).map((m) => ({ role: m.role, content: m.content.trim().slice(0, 800) }));
   while (messages.length && messages[0].role !== "user") messages.shift();
   if (!messages.length || messages[messages.length - 1].role !== "user") return res.status(400).json({ ok: false, error: "A question is required." });
   const section = String((req.body && req.body.section) || "the website").replace(/[\r\n]+/g, " ").slice(0, 160);
-  const lang = String((req.body && req.body.lang) || "").replace(/[^\p{L}\p{M} ]/gu, "").slice(0, 30).trim();
   const save = ticketSaver(messages);
   for (const p of list) {
     try {
-      const out = await p.run(SYSTEM(section, lang), messages, save);
+      const out = await p.run(SYSTEM(section), messages, save);
       if (out.reply) return res.json({ ok: true, reply: out.reply, saved: out.saved, engine: p.name });
     } catch (e) {
       console.error(`[newark chat] ${p.name} failed:`, e.response ? `${e.response.status} ${JSON.stringify(e.response.data).slice(0, 200)}` : e.message);

@@ -2,7 +2,7 @@
  * One script for every page: adds an "ask a question" button to each section of the site and a
  * chat pop-up. TALK365 voice: "Talk to us" starts a hands-free conversation (Marcus speaks, then listens
  * again after each reply) using the browser's own speech features (free, no phone call). Visitors can
- * always type instead. Browsers without speech recognition get the written chat only.
+ * always type instead. The language follows the browser, the picker or what the visitor writes. Browsers without speech recognition get the written chat only.
  * Answers come from New Ark's own server (/api/newark/chat). No dependencies.
  */
 (function () {
@@ -59,7 +59,7 @@
     ".nq-head .nq-av{width:42px;height:42px;font-size:18px;background:#fff;color:#0b2a4a}.nq-head .nq-av:after{width:12px;height:12px;border-color:#0b2a4a}",
     ".nq-who{flex:1;min-width:0}.nq-who b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em;line-height:1.2}.nq-who span{display:block;font-size:13.5px;color:rgba(255,255,255,.74);line-height:1.3}",
     ".nq-x{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:#fff;cursor:pointer;display:grid;place-items:center;transition:background .15s}.nq-x:hover{background:rgba(255,255,255,.14)}.nq-x svg{width:20px;height:20px}",
-    ".nq-topic{flex:none;padding:9px 18px;background:#f3f6fa;border-bottom:1px solid #d9e0e8;font-size:13px;color:#5f6d7e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nq-topic b{color:#0b2a4a;font-weight:700}",
+    ".nq-topic{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 12px 6px 18px;background:#f3f6fa;border-bottom:1px solid #d9e0e8;font-size:13px;color:#5f6d7e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nq-topic b{color:#0b2a4a;font-weight:700}",
     ".nq-log{flex:1;min-height:0;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;background:#fff;scrollbar-width:thin;overscroll-behavior:contain}",
     ".nq-m{max-width:86%;padding:10px 14px;border-radius:14px;font-size:15.5px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}",
     ".nq-a{align-self:flex-start;background:#f3f6fa;color:#16212e;border-bottom-left-radius:4px}",
@@ -80,6 +80,7 @@
     "@media (max-width:720px){.sticky:has(.nq-talk){display:flex}.sticky:has(.nq-talk) .call{flex:1;width:auto;padding:0 10px;font-size:23px}}",
     "@media (min-width:1000px){.hero-grid>div:has(.nq-talk){max-width:none}.hero-ctas:has(.nq-talk) .btn{padding:0 20px;font-size:16.5px}}",
     ".nq-live-bar{flex:none;display:none;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px 9px 18px;background:#0b2a4a;color:#fff;font-size:14.5px;font-weight:600}.nq-talking .nq-live-bar{display:flex}.nq-live-bar button{flex:none;height:44px;padding:0 16px;border:1.5px solid rgba(255,255,255,.5);border-radius:10px;background:transparent;color:#fff;font:700 14px/1 'Libre Franklin',system-ui,sans-serif;cursor:pointer}.nq-live-bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}",
+    ".nq-topic span{min-width:0;overflow:hidden;text-overflow:ellipsis}.nq-lang{flex:none;margin-left:auto;max-width:170px;height:44px;padding:0 8px;border:1px solid #d9e0e8;border-radius:8px;background:#fff;color:#0b2a4a;font:600 16px/1 'Libre Franklin',system-ui,sans-serif;cursor:pointer}.nq-lang:focus-visible{outline:3px solid #1c5fb8;outline-offset:1px}",
     ".nq-mic:focus-visible{outline:3px solid #1c5fb8;outline-offset:2px}",
     "@media (prefers-reduced-motion:reduce){.nq-panel,.nq-fab,.nq-ask{transition:none}.nq-dots i{animation:none;opacity:.6}}"
   ].join("\n");
@@ -97,6 +98,70 @@
   var synth = window.speechSynthesis;
   var SPANISH = /[¿¡ñ]|\b(hola|gracias|necesito|tengo|usted|fuga|por favor)\b/i;
 
+  // Languages: code, speech code, name, then the chat's own phrases (see K for the order). English is the default text.
+  var K = ["hello", "ph", "listening", "speaking", "stop", "check", "micErr", "fail", "q1", "q2"];
+  var LANGS = [
+    ["en", "en-US", "English", "Hi, I'm Marcus, New Ark's AI assistant. How can I help?", "Talk or type", "Listening. Go ahead.", "Marcus is speaking", "Stop talking", "Check the number, then press send", "I didn't catch that. Tap the mic to try again, or type it.", "I couldn't get an answer through just now. Please send your message again in a moment.", "", ""],
+    ["es", "es-US", "Español", "Hola, soy Marcus, el asistente de IA de New Ark. ¿En qué puedo ayudarle?", "Hable o escriba", "Escuchando...", "Marcus está hablando", "Dejar de hablar", "Revise el número y pulse enviar", "El micrófono no funcionó. Inténtelo de nuevo o escriba.", "No pude responder. Envíe su mensaje otra vez en un momento.", "¿Qué servicios ofrecen?", "¿El presupuesto es gratis?"],
+    ["pt", "pt-BR", "Português", "Olá, sou o Marcus, o assistente de IA da New Ark. Como posso ajudar?", "Fale ou escreva", "Ouvindo...", "Marcus está falando", "Parar de falar", "Confira o número e toque em enviar", "O microfone não funcionou. Tente de novo ou escreva.", "Não consegui responder. Envie a mensagem de novo em instantes.", "Quais serviços vocês oferecem?", "O orçamento é grátis?"],
+    ["fr", "fr-FR", "Français", "Bonjour, je suis Marcus, l'assistant IA de New Ark. Comment puis-je vous aider ?", "Parlez ou écrivez", "J'écoute...", "Marcus parle", "Arrêter de parler", "Vérifiez le numéro, puis envoyez", "Le micro n'a pas fonctionné. Réessayez ou écrivez.", "Je n'ai pas pu répondre. Renvoyez votre message dans un instant.", "Quels services proposez-vous ?", "Le devis est-il gratuit ?"],
+    ["ht", "ht-HT", "Kreyòl ayisyen", "Bonjou, mwen se Marcus, asistan IA New Ark. Kijan mwen ka ede w?", "Pale oswa ekri", "M ap koute...", "Marcus ap pale", "Sispann pale", "Verifye nimewo a, epi voye l", "Mikwo a pa mache. Eseye ankò oswa ekri.", "Mwen pa t ka reponn. Voye mesaj la ankò talè.", "Ki sèvis nou ofri?", "Èske estimasyon an gratis?"],
+    ["it", "it-IT", "Italiano", "Salve, sono Marcus, l'assistente IA di New Ark. Come posso aiutarla?", "Parli o scriva", "In ascolto...", "Marcus sta parlando", "Smetti di parlare", "Controlli il numero e prema invia", "Il microfono non ha funzionato. Riprovi o scriva.", "Non sono riuscito a rispondere. Invii di nuovo il messaggio tra poco.", "Quali servizi offrite?", "Il preventivo è gratuito?"],
+    ["de", "de-DE", "Deutsch", "Hallo, ich bin Marcus, der KI-Assistent von New Ark. Wie kann ich helfen?", "Sprechen oder tippen", "Ich höre zu...", "Marcus spricht", "Gespräch beenden", "Nummer prüfen, dann senden", "Das Mikrofon hat nicht funktioniert. Bitte erneut versuchen oder tippen.", "Ich konnte nicht antworten. Bitte gleich noch einmal senden.", "Welche Leistungen bieten Sie an?", "Ist der Kostenvoranschlag kostenlos?"],
+    ["nl", "nl-NL", "Nederlands", "Hallo, ik ben Marcus, de AI-assistent van New Ark. Hoe kan ik helpen?", "Praat of typ", "Ik luister...", "Marcus praat", "Stop met praten", "Controleer het nummer en druk op verzenden", "De microfoon werkte niet. Probeer opnieuw of typ.", "Ik kon niet antwoorden. Stuur uw bericht zo nog eens.", "Welke diensten bieden jullie?", "Is een offerte gratis?"],
+    ["pl", "pl-PL", "Polski", "Dzień dobry, jestem Marcus, asystent AI firmy New Ark. Jak mogę pomóc?", "Mów lub pisz", "Słucham...", "Marcus mówi", "Zakończ rozmowę", "Sprawdź numer i naciśnij wyślij", "Mikrofon nie zadziałał. Spróbuj ponownie lub napisz.", "Nie udało się odpowiedzieć. Wyślij wiadomość ponownie za chwilę.", "Jakie usługi oferujecie?", "Czy wycena jest bezpłatna?"],
+    ["uk", "uk-UA", "Українська", "Вітаю, я Маркус, ШІ-асистент New Ark. Чим можу допомогти?", "Говоріть або пишіть", "Слухаю...", "Маркус говорить", "Завершити розмову", "Перевірте номер і натисніть надіслати", "Мікрофон не спрацював. Спробуйте ще раз або напишіть.", "Не вдалося відповісти. Надішліть повідомлення ще раз за мить.", "Які послуги ви надаєте?", "Чи безкоштовна оцінка вартості?"],
+    ["ru", "ru-RU", "Русский", "Здравствуйте, я Маркус, ИИ-ассистент New Ark. Чем могу помочь?", "Говорите или пишите", "Слушаю...", "Маркус говорит", "Закончить разговор", "Проверьте номер и нажмите отправить", "Микрофон не сработал. Попробуйте ещё раз или напишите.", "Не удалось ответить. Отправьте сообщение ещё раз чуть позже.", "Какие услуги вы предлагаете?", "Оценка стоимости бесплатная?"],
+    ["ro", "ro-RO", "Română", "Bună ziua, sunt Marcus, asistentul AI al New Ark. Cu ce vă pot ajuta?", "Vorbiți sau scrieți", "Ascult...", "Marcus vorbește", "Oprește conversația", "Verificați numărul, apoi trimiteți", "Microfonul nu a funcționat. Încercați din nou sau scrieți.", "Nu am putut răspunde. Trimiteți mesajul din nou imediat.", "Ce servicii oferiți?", "Devizul este gratuit?"],
+    ["hu", "hu-HU", "Magyar", "Jó napot, Marcus vagyok, a New Ark MI-asszisztense. Miben segíthetek?", "Beszéljen vagy írjon", "Hallgatom...", "Marcus beszél", "Beszélgetés vége", "Ellenőrizze a számot, majd küldje el", "A mikrofon nem működött. Próbálja újra vagy írjon.", "Nem sikerült válaszolni. Küldje el újra egy pillanat múlva.", "Milyen szolgáltatásaik vannak?", "Ingyenes az árajánlat?"],
+    ["el", "el-GR", "Ελληνικά", "Γεια σας, είμαι ο Marcus, ο βοηθός AI της New Ark. Πώς μπορώ να βοηθήσω;", "Μιλήστε ή γράψτε", "Σας ακούω...", "Ο Marcus μιλάει", "Τέλος ομιλίας", "Ελέγξτε τον αριθμό και πατήστε αποστολή", "Το μικρόφωνο δεν λειτούργησε. Δοκιμάστε ξανά ή γράψτε.", "Δεν μπόρεσα να απαντήσω. Στείλτε ξανά το μήνυμα σε λίγο.", "Ποιες υπηρεσίες προσφέρετε;", "Είναι δωρεάν η εκτίμηση;"],
+    ["sq", "sq-AL", "Shqip", "Përshëndetje, jam Marcus, asistenti AI i New Ark. Si mund t'ju ndihmoj?", "Flisni ose shkruani", "Po dëgjoj...", "Marcus po flet", "Ndalo bisedën", "Kontrolloni numrin, pastaj dërgojeni", "Mikrofoni nuk funksionoi. Provoni përsëri ose shkruani.", "Nuk munda të përgjigjem. Dërgojeni përsëri pas pak.", "Çfarë shërbimesh ofroni?", "A është falas vlerësimi?"],
+    ["tr", "tr-TR", "Türkçe", "Merhaba, ben Marcus, New Ark'ın yapay zeka asistanıyım. Nasıl yardımcı olabilirim?", "Konuşun veya yazın", "Dinliyorum...", "Marcus konuşuyor", "Konuşmayı bitir", "Numarayı kontrol edip gönderin", "Mikrofon çalışmadı. Tekrar deneyin veya yazın.", "Yanıt veremedim. Mesajınızı birazdan tekrar gönderin.", "Hangi hizmetleri sunuyorsunuz?", "Fiyat teklifi ücretsiz mi?"],
+    ["ar", "ar-SA", "العربية", "مرحبًا، أنا ماركوس، المساعد الذكي لشركة New Ark. كيف يمكنني مساعدتك؟", "تحدث أو اكتب", "أستمع إليك...", "ماركوس يتحدث", "إنهاء المحادثة", "تحقق من الرقم ثم اضغط إرسال", "لم يعمل الميكروفون. حاول مرة أخرى أو اكتب.", "لم أتمكن من الرد. أرسل رسالتك مرة أخرى بعد قليل.", "ما الخدمات التي تقدمونها؟", "هل التقدير مجاني؟"],
+    ["he", "he-IL", "עברית", "שלום, אני מרקוס, עוזר הבינה המלאכותית של New Ark. איך אפשר לעזור?", "דברו או הקלידו", "מקשיב...", "מרקוס מדבר", "סיום השיחה", "בדקו את המספר ולחצו שליחה", "המיקרופון לא פעל. נסו שוב או הקלידו.", "לא הצלחתי לענות. שלחו שוב בעוד רגע.", "אילו שירותים אתם מציעים?", "האם הצעת המחיר חינם?"],
+    ["fa", "fa-IR", "فارسی", "سلام، من مارکوس هستم، دستیار هوش مصنوعی New Ark. چطور می‌توانم کمک کنم؟", "صحبت کنید یا بنویسید", "گوش می‌دهم...", "مارکوس صحبت می‌کند", "پایان گفتگو", "شماره را بررسی و ارسال کنید", "میکروفون کار نکرد. دوباره امتحان کنید یا بنویسید.", "نتوانستم پاسخ دهم. کمی بعد دوباره بفرستید.", "چه خدماتی دارید؟", "آیا برآورد قیمت رایگان است؟"],
+    ["ur", "ur-PK", "اردو", "السلام علیکم، میں مارکس ہوں، New Ark کا اے آئی اسسٹنٹ۔ میں کیسے مدد کر سکتا ہوں؟", "بولیں یا لکھیں", "سن رہا ہوں...", "مارکس بول رہا ہے", "بات چیت ختم کریں", "نمبر چیک کریں، پھر بھیجیں", "مائیکروفون نہیں چلا۔ دوبارہ کوشش کریں یا لکھیں۔", "جواب نہیں دے سکا۔ تھوڑی دیر میں دوبارہ بھیجیں۔", "آپ کون سی خدمات دیتے ہیں؟", "کیا تخمینہ مفت ہے؟"],
+    ["hi", "hi-IN", "हिन्दी", "नमस्ते, मैं मार्कस हूँ, New Ark का एआई सहायक। मैं कैसे मदद कर सकता हूँ?", "बोलें या लिखें", "सुन रहा हूँ...", "मार्कस बोल रहा है", "बातचीत बंद करें", "नंबर जाँचें, फिर भेजें", "माइक्रोफ़ोन नहीं चला। फिर कोशिश करें या लिखें।", "जवाब नहीं दे सका। थोड़ी देर में फिर भेजें।", "आप कौन सी सेवाएँ देते हैं?", "क्या अनुमान मुफ़्त है?"],
+    ["gu", "gu-IN", "ગુજરાતી", "નમસ્તે, હું માર્કસ છું, New Arkનો એઆઈ સહાયક. હું કેવી રીતે મદદ કરી શકું?", "બોલો અથવા લખો", "સાંભળી રહ્યો છું...", "માર્કસ બોલી રહ્યો છે", "વાતચીત બંધ કરો", "નંબર તપાસો, પછી મોકલો", "માઇક્રોફોન ચાલ્યો નહીં. ફરી પ્રયાસ કરો અથવા લખો.", "જવાબ આપી શક્યો નહીં. થોડી વારમાં ફરી મોકલો.", "તમે કઈ સેવાઓ આપો છો?", "શું અંદાજ મફત છે?"],
+    ["pa", "pa-Guru-IN", "ਪੰਜਾਬੀ", "ਸਤ ਸ੍ਰੀ ਅਕਾਲ, ਮੈਂ ਮਾਰਕਸ ਹਾਂ, New Ark ਦਾ ਏਆਈ ਸਹਾਇਕ। ਮੈਂ ਕਿਵੇਂ ਮਦਦ ਕਰ ਸਕਦਾ ਹਾਂ?", "ਬੋਲੋ ਜਾਂ ਲਿਖੋ", "ਸੁਣ ਰਿਹਾ ਹਾਂ...", "ਮਾਰਕਸ ਬੋਲ ਰਿਹਾ ਹੈ", "ਗੱਲਬਾਤ ਬੰਦ ਕਰੋ", "ਨੰਬਰ ਜਾਂਚੋ, ਫਿਰ ਭੇਜੋ", "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਨਹੀਂ ਚੱਲਿਆ। ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਲਿਖੋ।", "ਜਵਾਬ ਨਹੀਂ ਦੇ ਸਕਿਆ। ਥੋੜ੍ਹੀ ਦੇਰ ਵਿੱਚ ਫਿਰ ਭੇਜੋ।", "ਤੁਸੀਂ ਕਿਹੜੀਆਂ ਸੇਵਾਵਾਂ ਦਿੰਦੇ ਹੋ?", "ਕੀ ਅੰਦਾਜ਼ਾ ਮੁਫ਼ਤ ਹੈ?"],
+    ["bn", "bn-BD", "বাংলা", "নমস্কার, আমি মার্কাস, New Ark-এর এআই সহকারী। কীভাবে সাহায্য করতে পারি?", "বলুন বা লিখুন", "শুনছি...", "মার্কাস কথা বলছে", "কথা বন্ধ করুন", "নম্বরটি দেখে পাঠান", "মাইক্রোফোন কাজ করেনি। আবার চেষ্টা করুন বা লিখুন।", "উত্তর দিতে পারিনি। একটু পরে আবার পাঠান।", "আপনারা কী কী সেবা দেন?", "খরচের হিসাব কি বিনামূল্যে?"],
+    ["zh", "zh-CN", "简体中文", "您好，我是 Marcus，New Ark 的人工智能助手。有什么可以帮您？", "说话或输入", "正在听...", "Marcus 正在说话", "停止对话", "请核对号码后发送", "麦克风没有成功。请重试或输入文字。", "暂时无法回复，请稍后再发一次。", "你们提供哪些服务？", "估价免费吗？"],
+    ["zt", "zh-TW", "繁體中文", "您好，我是 Marcus，New Ark 的人工智慧助理。有什麼可以幫您？", "說話或輸入", "正在聽...", "Marcus 正在說話", "停止對話", "請核對號碼後送出", "麥克風沒有成功。請重試或輸入文字。", "暫時無法回覆，請稍後再傳一次。", "你們提供哪些服務？", "估價免費嗎？"],
+    ["ja", "ja-JP", "日本語", "こんにちは。New ArkのAIアシスタント、マーカスです。ご用件をお聞かせください。", "話すか入力", "聞いています...", "マーカスが話しています", "会話を終える", "番号を確認して送信してください", "マイクが使えませんでした。もう一度試すか入力してください。", "返信できませんでした。少ししてからもう一度送信してください。", "どんなサービスがありますか？", "見積もりは無料ですか？"],
+    ["ko", "ko-KR", "한국어", "안녕하세요, New Ark의 AI 도우미 마커스입니다. 무엇을 도와드릴까요?", "말하거나 입력하세요", "듣고 있어요...", "마커스가 말하는 중", "대화 끝내기", "번호를 확인하고 보내세요", "마이크가 작동하지 않았어요. 다시 시도하거나 입력하세요.", "답변하지 못했어요. 잠시 후 다시 보내 주세요.", "어떤 서비스를 제공하나요?", "견적은 무료인가요?"],
+    ["vi", "vi-VN", "Tiếng Việt", "Xin chào, tôi là Marcus, trợ lý AI của New Ark. Tôi có thể giúp gì?", "Nói hoặc nhập", "Đang nghe...", "Marcus đang nói", "Dừng trò chuyện", "Kiểm tra số rồi nhấn gửi", "Micrô không hoạt động. Hãy thử lại hoặc nhập.", "Tôi chưa trả lời được. Vui lòng gửi lại sau giây lát.", "Bạn cung cấp dịch vụ nào?", "Báo giá có miễn phí không?"],
+    ["tl", "fil-PH", "Tagalog", "Kumusta, ako si Marcus, ang AI assistant ng New Ark. Paano ako makakatulong?", "Magsalita o mag-type", "Nakikinig...", "Nagsasalita si Marcus", "Itigil ang usapan", "Tingnan ang numero, saka ipadala", "Hindi gumana ang mikropono. Subukan ulit o mag-type.", "Hindi ako nakasagot. Ipadala ulit maya-maya.", "Anong mga serbisyo ang inaalok ninyo?", "Libre ba ang estimate?"],
+    ["sw", "sw-KE", "Kiswahili", "Habari, mimi ni Marcus, msaidizi wa AI wa New Ark. Nikusaidie vipi?", "Zungumza au andika", "Nasikiliza...", "Marcus anazungumza", "Acha kuzungumza", "Hakiki nambari, kisha tuma", "Maikrofoni haikufanya kazi. Jaribu tena au andika.", "Sikuweza kujibu. Tuma ujumbe tena baada ya muda mfupi.", "Mnatoa huduma gani?", "Je, makadirio ni bure?"]
+  ].map(function (a) { var o = { code: a[0], speech: a[1], name: a[2] }; K.forEach(function (k, i) { o[k] = a[i + 3]; }); return o; });
+  var RTL = /^(ar|he|fa|ur)$/;
+  function langBy(code) { return LANGS.filter(function (l) { return l.code === code; })[0]; }
+  function fromTag(tag) {
+    tag = String(tag || "").toLowerCase();
+    if (/^zh-(tw|hk|mo|hant)/.test(tag)) return langBy("zt");
+    var two = tag.split("-")[0]; if (two === "fil") two = "tl"; if (two === "iw") two = "he";
+    return langBy(two);
+  }
+  // Writing systems that give the language away. The first code is the best guess for that script.
+  var SCRIPTS = [[/[\u3040-\u30ff]/, ["ja"]], [/[\uac00-\ud7af]/, ["ko"]], [/[\u4e00-\u9fff]/, ["zh", "zt", "ja"]], [/[іїєґ]/i, ["uk"]], [/[\u0400-\u04ff]/, ["ru", "uk"]],
+    [/[\u0370-\u03ff]/, ["el"]], [/[\u0590-\u05ff]/, ["he"]], [/[ٹڈڑںےہ]/, ["ur"]], [/[\u0600-\u06ff]/, ["ar", "fa", "ur"]], [/[\u0900-\u097f]/, ["hi"]], [/[\u0980-\u09ff]/, ["bn"]], [/[\u0a00-\u0a7f]/, ["pa"]], [/[\u0a80-\u0aff]/, ["gu"]]];
+  function detect(text, now) {
+    for (var i = 0; i < SCRIPTS.length; i++) if (SCRIPTS[i][0].test(text)) return SCRIPTS[i][1].indexOf(now.code) >= 0 ? now : langBy(SCRIPTS[i][1][0]);
+    return now.code === "en" && SPANISH.test(text) ? langBy("es") : now;
+  }
+  // Marcus is a calm male voice. Browsers don't label voices male or female, so known names are matched.
+  var MALE = /\b(andrew|brian|guy|davis|roger|christopher|eric|steffan|evan|nathan|aaron|tom|alex|david|mark|reed|daniel|george|jorge|juan|diego|carlos|jacques|thomas|nicolas|henri|claude|paul|luca|cosimo|markus|stefan|conrad|killian|xander|maarten|krzysztof|marek|yuri|dmitry|pavel|ostap|emil|tamas|stefanos|ahmet|tolga|maged|majed|hamed|shakir|naayf|avri|asaf|farid|asad|salman|rishi|madhur|hemant|niranjan|pradeep|bashkar|yunxi|yunyang|yunjian|kangkang|yunjhe|zhiwei|li-mu|otoya|keita|ichiro|hattori|injoon|minsu|namminh|an|angelo|rafiki|raul|pablo|felipe|antonio|alvaro|ilir)\b|\bmale\b/i;
+  function voiceScore(v, want) {
+    var n = v.name || "", male = MALE.test(n) && !/female/i.test(n);
+    return (v.lang.replace("_", "-").toLowerCase() === want.toLowerCase() ? 3 : 0) + (male ? 6 : 0) + (/natural|premium|enhanced|neural/i.test(n) ? 2 : 0) + (/^(microsoft )?(andrew|brian|evan|nathan|aaron)\b/i.test(n) ? 1 : 0);
+  }
+  // Phone numbers typed or heard in other digits (Arabic, Hindi, Bengali...) become 0-9.
+  function plainDigits(t) {
+    return String(t).replace(/[\u0660-\u0669\u06f0-\u06f9\u0966-\u096f\u09e6-\u09ef\u0a66-\u0a6f\u0ae6-\u0aef\uff10-\uff19]/g, function (c) {
+      var n = c.charCodeAt(0);
+      return String(n - [0x660, 0x6f0, 0x966, 0x9e6, 0xa66, 0xae6, 0xff10].filter(function (z) { return n >= z && n <= z + 9; })[0]);
+    });
+  }
+
   function init() {
     var style = el("style"); style.textContent = css; document.head.appendChild(style);
 
@@ -110,10 +175,14 @@
       chips: ["Do you offer free estimates?", "Do you handle emergencies?", "Do you come to my town?"]
     };
     var ctx = general;
+    var lang = null;
+    try { lang = langBy(localStorage.getItem("nq-lang")); } catch (e) {}
+    (navigator.languages || [navigator.language]).slice(0, 1).forEach(function (t) { lang = lang || fromTag(t); });
+    lang = lang || langBy("en");
 
     // ---- pop-up ----
     var root = el("div", "nq-root");
-    var fab = el("button", "nq-fab"); fab.type = "button"; fab.innerHTML = ICON_CHAT + (Recognition ? "<span>Need a quick answer? Talk or type</span>" : "<span>Need a quick answer?</span>");
+    var fab = el("button", "nq-fab"); fab.type = "button"; fab.innerHTML = ICON_CHAT; var fabText = el("span"); fab.appendChild(fabText);
     fab.setAttribute("aria-haspopup", "dialog");
     var panel = el("div", "nq-panel"); panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Ask the New Ark front desk a question"); panel.setAttribute("aria-hidden", "true");
     var head = el("div", "nq-head");
@@ -136,27 +205,36 @@
       if (!voiceOn) { done(); return; }
       synth.cancel();
       var u = new SpeechSynthesisUtterance(text.replace(/New Ark/g, "New, Ark").replace(/#(?=\d)/g, ""));
-      u.lang = SPANISH.test(text) ? "es-US" : "en-US";
+      var to = detect(text, lang).speech, two = to.split("-")[0].toLowerCase(), voices = synth.getVoices() || [];
+      var near = voices.filter(function (v) { return v.lang.toLowerCase().split(/[-_]/)[0] === two; });
+      var fit = near.map(function (v, i) { return { v: v, n: voiceScore(v, to) - i / 1000 }; }).sort(function (a, b) { return b.n - a.n; }).map(function (o) { return o.v; })[0];
+      // This device has no voice for the language: leave the reply in writing instead of reading it with the wrong accent.
+      if (voices.length && !fit) { done(); return; }
+      u.lang = to; if (fit) u.voice = fit;
+      // Calm delivery: a little slower, and lower when the device has no known male voice.
+      u.rate = 0.93; u.pitch = fit && MALE.test(fit.name) ? 0.95 : 0.8;
       u.onend = done; u.onerror = done;
       timer = setTimeout(function () { if (id === speech) { synth.cancel(); done(); } }, 5000 + text.length * 120);
       synth.speak(u);
     }
     setVoice(false);
     head.appendChild(av); head.appendChild(who); if (synth) head.appendChild(vo); head.appendChild(x);
-    var topic = el("div", "nq-topic");
+    var topic = el("div", "nq-topic"), topicText = el("span"), pick = el("select", "nq-lang");
+    pick.setAttribute("aria-label", "Language");
+    LANGS.forEach(function (l) { var o = el("option", null, l.name); o.value = l.code; pick.appendChild(o); });
+    topic.appendChild(topicText); topic.appendChild(pick);
     var log = el("div", "nq-log"); log.setAttribute("aria-live", "polite");
     var form = el("form", "nq-form");
-    var input = el("textarea", "nq-in"); input.rows = 1; input.placeholder = "Type your question"; input.setAttribute("aria-label", "Type your question"); input.maxLength = 600;
+    var input = el("textarea", "nq-in"); input.rows = 1; input.placeholder = "Type your question"; input.dir = "auto"; input.setAttribute("aria-label", "Type your question"); input.maxLength = 600;
     var send = el("button", "nq-send"); send.type = "submit"; send.innerHTML = ICON_SEND; send.setAttribute("aria-label", "Send"); send.disabled = true;
     var mic = null, rec = null, listening = false;
     if (Recognition) {
       mic = el("button", "nq-mic"); mic.type = "button"; mic.innerHTML = ICON_MIC; mic.setAttribute("aria-label", "Talk to Marcus"); mic.title = "TALK365: tap and speak";
       form.appendChild(mic);
-      input.placeholder = "Talk or type";
     }
     form.appendChild(input); form.appendChild(send);
     var foot = el("div", "nq-foot"); foot.appendChild(document.createTextNode("Marcus is an AI assistant. Emergency? Say so here and leave your name and address. It goes straight to the owner."));
-    var bar = el("div", "nq-live-bar"), barText = el("span", null, ""), barStop = el("button", null, "Stop talking"); barStop.type = "button";
+    var bar = el("div", "nq-live-bar"), barText = el("span", null, ""), barStop = el("button"); barStop.type = "button";
     barText.setAttribute("role", "status"); bar.appendChild(barText); bar.appendChild(barStop);
     panel.appendChild(head); panel.appendChild(topic); panel.appendChild(log); panel.appendChild(bar); panel.appendChild(form); panel.appendChild(foot);
     root.appendChild(fab); root.appendChild(panel); document.body.appendChild(root);
@@ -176,12 +254,12 @@
     function hush() { speech++; if (synth) synth.cancel(); }
     function stopTalking() { setTalking(false); hush(); if (rec && listening) rec.abort(); }
     function speakThenListen(text) {
-      if (talking) status("Marcus is speaking");
+      if (talking) status(lang.speaking);
       say(text, function () { if (talking) listen(); });
     }
 
     function scroll() { log.scrollTop = log.scrollHeight; }
-    function bubble(text, kind) { var p = el("div", "nq-m nq-" + kind, text); log.insertBefore(p, dots && dots.parentNode === log ? dots : null); scroll(); return p; }
+    function bubble(text, kind) { var p = el("div", "nq-m nq-" + kind, text); p.dir = "auto"; log.insertBefore(p, dots && dots.parentNode === log ? dots : null); scroll(); return p; }
     function setWaiting(on) {
       waiting = on; clearTimeout(waitTimer);
       if (on) {
@@ -194,28 +272,30 @@
     }
     function fail() {
       setWaiting(false); setTalking(false);
-      var p = el("div", "nq-m nq-s", "I couldn't get an answer through just now. Please send your message again in a moment.");
-      log.appendChild(p); scroll();
+      bubble(lang.fail, "s");
     }
     function dropChips() { if (chipsBox && chipsBox.parentNode) chipsBox.parentNode.removeChild(chipsBox); chipsBox = null; }
     function greet(c) {
-      topic.textContent = ""; topic.appendChild(document.createTextNode("Asking about: ")); topic.appendChild(el("b", null, c.label));
-      if (greeted[c.key]) return; greeted[c.key] = true;
+      topicText.textContent = "";
+      if (lang.code === "en") { topicText.appendChild(document.createTextNode("Asking about: ")); topicText.appendChild(el("b", null, c.label)); }
+      var key = lang.code === "en" ? c.key : lang.code;
+      if (greeted[key]) return; greeted[key] = true;
       dropChips();
-      bubble(c.hello, "a");
+      bubble(lang.code === "en" ? c.hello : lang.hello, "a");
       chipsBox = el("div", "nq-chips");
-      c.chips.forEach(function (q) { var b = el("button", "nq-chip", q); b.type = "button"; b.addEventListener("click", function () { ask(q); }); chipsBox.appendChild(b); });
+      (lang.code === "en" ? c.chips : [lang.q1, lang.q2]).forEach(function (q) { var b = el("button", "nq-chip", q); b.dir = "auto"; b.type = "button"; b.addEventListener("click", function () { ask(q); }); chipsBox.appendChild(b); });
       log.appendChild(chipsBox); scroll();
     }
 
     function ask(text) {
-      text = String(text || "").trim().slice(0, 600);
+      text = plainDigits(text || "").trim().slice(0, 600);
       if (!text || waiting) return;
+      setLang(detect(text, lang));
       hush(); if (rec && listening) rec.abort();
-      if (talking) status("One moment");
+      if (talking) status("...");
       dropChips(); bubble(text, "u"); turns.push({ role: "user", content: text });
       input.value = ""; grow(); setWaiting(true);
-      fetch(CHAT_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: turns.slice(-24), section: ctx.prompt }) })
+      fetch(CHAT_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: turns.slice(-24), section: ctx.prompt, lang: lang.code === "en" ? "" : lang.name }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); })
         .then(function (o) {
           if (!o.r.ok || !o.j.ok || !o.j.reply) throw new Error(o.j.error || "chat failed");
@@ -224,6 +304,21 @@
         .catch(function (e) { console.error("[ask marcus]", e); turns.pop(); if (waiting) fail(); });
     }
     function grow() { input.style.height = "auto"; input.style.height = Math.min(120, input.scrollHeight + 2) + "px"; send.disabled = waiting || !input.value.trim(); }
+
+    // Switches the chat's own words, the microphone and the spoken voice. Marcus answers in the same language.
+    function setLang(l) {
+      lang = l; pick.value = l.code;
+      input.placeholder = Recognition ? l.ph : (l.code === "en" ? "Type your question" : "");
+      fabText.textContent = l.code !== "en" ? (Recognition ? l.ph : "Marcus") : Recognition ? "Need a quick answer? Talk or type" : "Need a quick answer?";
+      barStop.textContent = l.stop; bar.dir = RTL.test(l.code) ? "rtl" : "ltr";
+      if (rec) rec.lang = l.speech;
+    }
+    pick.addEventListener("change", function () {
+      var was = talking; stopTalking(); setLang(langBy(pick.value));
+      try { localStorage.setItem("nq-lang", lang.code); } catch (e) {}
+      greet(ctx);
+      if (was) { setTalking(true); setTimeout(function () { if (talking) speakThenListen(lang.hello); }, 250); }
+    });
 
     function open(c) {
       if (c) ctx = c;
@@ -242,7 +337,7 @@
       open(nearest() || general);
       if (!rec) return;
       setVoice(true); setTalking(true);
-      speakThenListen("Hi, I'm Marcus, New Ark's AI assistant. How can I help?");
+      speakThenListen(lang.hello);
     }
     window.NewArkChat = { open: function () { open(general); }, talk: talk, ask: function (t) { open(general); ask(t); } };
     // Every "Message us" button on the site opens this chat (the site takes no phone calls).
@@ -256,18 +351,17 @@
     vo.addEventListener("click", function () { setVoice(!voiceOn); });
     if (mic) {
       rec = new Recognition();
-      rec.lang = /^es/i.test(navigator.language || "") ? "es-US" : "en-US";
       rec.interimResults = false;
-      var live = function (on) { listening = on; mic.classList.toggle("nq-live", on); mic.setAttribute("aria-label", on ? "Stop listening" : "Talk to Marcus"); input.placeholder = on ? "Listening..." : "Talk or type"; };
-      rec.onstart = function () { live(true); if (talking) status("Listening. Go ahead."); };
+      var live = function (on) { listening = on; mic.classList.toggle("nq-live", on); mic.setAttribute("aria-label", on ? "Stop listening" : "Talk to Marcus"); input.placeholder = on ? "..." : lang.ph; };
+      rec.onstart = function () { live(true); if (talking) status(lang.listening); };
       rec.onend = function () { live(false); };
       rec.onresult = function (e) {
-        var heard = String(e.results[0][0].transcript || "").trim();
+        var heard = plainDigits(e.results[0][0].transcript || "").trim();
         if (!heard) return;
         // Numbers are easy to mishear, so the visitor checks them before sending.
         if (heard.replace(/\D/g, "").length >= 7 || waiting) {
           input.value = (input.value + " " + heard).trim(); grow(); input.focus();
-          if (talking) status("Check the number, then press send");
+          if (talking) status(lang.check);
         }
         else ask(heard);
       };
@@ -275,7 +369,7 @@
         live(false);
         if (e.error === "aborted") return;
         setTalking(false);
-        bubble(e.error === "not-allowed" ? "The microphone is blocked. You can allow it in your browser, or type your question." : "I didn't catch that. Tap the mic to try again, or type it.", "s");
+        bubble(lang.code !== "en" ? lang.micErr : e.error === "not-allowed" ? "The microphone is blocked. You can allow it in your browser, or type your question." : lang.micErr, "s");
       };
       mic.addEventListener("click", function () {
         if (listening) { setTalking(false); rec.stop(); return; }
@@ -290,6 +384,7 @@
         by.insertAdjacentElement("afterend", t);
       });
     }
+    setLang(lang);
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("nq-open")) close(); });
     form.addEventListener("submit", function (e) { e.preventDefault(); ask(input.value); });
     input.addEventListener("input", grow);

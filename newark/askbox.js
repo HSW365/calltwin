@@ -1,7 +1,8 @@
 /* New Ark "Ask Marcus" chat box.
  * One script for every page: adds an "ask a question" button to each section of the site and a
- * chat pop-up. TALK365 voice: visitors can talk or type, and Marcus can read replies aloud using the
- * browser's own speech features (free, no phone call). Unsupported browsers get the written chat only.
+ * chat pop-up. TALK365 voice: "Talk to us" starts a hands-free conversation (Marcus speaks, then listens
+ * again after each reply) using the browser's own speech features (free, no phone call). Visitors can
+ * always type instead. Browsers without speech recognition get the written chat only.
  * Answers come from New Ark's own server (/api/newark/chat). No dependencies.
  */
 (function () {
@@ -75,6 +76,10 @@
     ".nq-foot{flex:none;padding:0 16px 12px;font-size:12.5px;line-height:1.4;color:#5f6d7e;background:#fff}.nq-foot a{color:#0b2a4a;font-weight:700;white-space:nowrap}",
     "@media (max-width:760px){.nq-fab{right:14px;bottom:84px;height:52px;padding:0 18px 0 15px;font-size:15px}.nq-panel{right:0;left:0;bottom:0;width:100%;max-width:100%;height:min(86vh,640px);height:min(86dvh,640px);border-radius:16px 16px 0 0;transform:translateY(24px);transform-origin:50% 100%}.nq-ask{height:auto;min-height:46px;padding:7px 16px 7px 7px;line-height:1.3}}",
     ".nq-mic{flex:none;width:46px;height:46px;border:1.5px solid #d9e0e8;border-radius:12px;background:#fff;color:#0b2a4a;cursor:pointer;display:grid;place-items:center}.nq-mic svg{width:22px;height:22px}.nq-mic.nq-live{background:#c4161c;border-color:#c4161c;color:#fff}.nq-mic:disabled{opacity:.4;cursor:default}.nq-vo[aria-pressed=false]{opacity:.55}",
+    ".nq-talk svg{width:20px;height:20px;flex:none}.mcall .btn{padding:0 8px;font-size:15px;gap:7px;white-space:nowrap}.mcall .btn-fire svg{display:none}.sticky:has(.nq-talk){gap:10px}.sticky .nq-talk{border:0;cursor:pointer;background:#fff;color:#0b2a4a}.sticky .nq-talk:hover{background:#f3f6fa;color:#0b2a4a}",
+    "@media (max-width:720px){.sticky:has(.nq-talk){display:flex}.sticky:has(.nq-talk) .call{flex:1;width:auto;padding:0 10px;font-size:23px}}",
+    "@media (min-width:1000px){.hero-grid>div:has(.nq-talk){max-width:none}.hero-ctas:has(.nq-talk) .btn{padding:0 20px;font-size:16.5px}}",
+    ".nq-live-bar{flex:none;display:none;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px 9px 18px;background:#0b2a4a;color:#fff;font-size:14.5px;font-weight:600}.nq-talking .nq-live-bar{display:flex}.nq-live-bar button{flex:none;height:44px;padding:0 16px;border:1.5px solid rgba(255,255,255,.5);border-radius:10px;background:transparent;color:#fff;font:700 14px/1 'Libre Franklin',system-ui,sans-serif;cursor:pointer}.nq-live-bar button:focus-visible{outline:3px solid #fff;outline-offset:2px}",
     ".nq-mic:focus-visible{outline:3px solid #1c5fb8;outline-offset:2px}",
     "@media (prefers-reduced-motion:reduce){.nq-panel,.nq-fab,.nq-ask{transition:none}.nq-dots i{animation:none;opacity:.6}}"
   ].join("\n");
@@ -108,7 +113,7 @@
 
     // ---- pop-up ----
     var root = el("div", "nq-root");
-    var fab = el("button", "nq-fab"); fab.type = "button"; fab.innerHTML = ICON_CHAT + "<span>Ask a question</span>";
+    var fab = el("button", "nq-fab"); fab.type = "button"; fab.innerHTML = ICON_CHAT + (Recognition ? "<span>Need a quick answer? Talk or type</span>" : "<span>Need a quick answer?</span>");
     fab.setAttribute("aria-haspopup", "dialog");
     var panel = el("div", "nq-panel"); panel.setAttribute("role", "dialog"); panel.setAttribute("aria-label", "Ask the New Ark front desk a question"); panel.setAttribute("aria-hidden", "true");
     var head = el("div", "nq-head");
@@ -122,11 +127,18 @@
       vo.setAttribute("aria-label", voiceOn ? "Turn spoken replies off" : "Turn spoken replies on");
       if (!voiceOn && synth) synth.cancel();
     }
-    function say(text) {
-      if (!voiceOn || !root.classList.contains("nq-open")) return;
+    // Reads a reply aloud, then calls next() once. Some browsers never report the end of speech, so a timer backs it up.
+    var speech = 0;
+    function say(text, next) {
+      var id = ++speech, timer = 0;
+      function done() { if (id !== speech) return; speech++; clearTimeout(timer); if (next) next(); }
+      if (!root.classList.contains("nq-open")) return;
+      if (!voiceOn) { done(); return; }
       synth.cancel();
-      var u = new SpeechSynthesisUtterance(text.replace(/New Ark/g, "New, Ark"));
+      var u = new SpeechSynthesisUtterance(text.replace(/New Ark/g, "New, Ark").replace(/#(?=\d)/g, ""));
       u.lang = SPANISH.test(text) ? "es-US" : "en-US";
+      u.onend = done; u.onerror = done;
+      timer = setTimeout(function () { if (id === speech) { synth.cancel(); done(); } }, 5000 + text.length * 120);
       synth.speak(u);
     }
     setVoice(false);
@@ -144,12 +156,29 @@
     }
     form.appendChild(input); form.appendChild(send);
     var foot = el("div", "nq-foot"); foot.appendChild(document.createTextNode("Marcus is an AI assistant. Emergency? Say so here and leave your name and address. It goes straight to the owner."));
-    panel.appendChild(head); panel.appendChild(topic); panel.appendChild(log); panel.appendChild(form); panel.appendChild(foot);
+    var bar = el("div", "nq-live-bar"), barText = el("span", null, ""), barStop = el("button", null, "Stop talking"); barStop.type = "button";
+    barText.setAttribute("role", "status"); bar.appendChild(barText); bar.appendChild(barStop);
+    panel.appendChild(head); panel.appendChild(topic); panel.appendChild(log); panel.appendChild(bar); panel.appendChild(form); panel.appendChild(foot);
     root.appendChild(fab); root.appendChild(panel); document.body.appendChild(root);
     if (document.querySelector(".mcall, .sticky")) root.classList.add("nq-has-bar");
 
     // ---- chat state ----
     var turns = [], waiting = false, waitTimer = 0, dots = null, chipsBox = null, greeted = {}, lastFocus = null;
+
+    // Hands-free mode: speak, listen, answer, listen again, until the visitor stops it.
+    var talking = false;
+    function status(t) { barText.textContent = t; }
+    function setTalking(on) { talking = !!(on && rec); root.classList.toggle("nq-talking", talking); }
+    function listen() {
+      if (!rec || listening || waiting || !root.classList.contains("nq-open")) return;
+      try { rec.start(); } catch (err) { console.error("[talk365]", err); setTalking(false); }
+    }
+    function hush() { speech++; if (synth) synth.cancel(); }
+    function stopTalking() { setTalking(false); hush(); if (rec && listening) rec.abort(); }
+    function speakThenListen(text) {
+      if (talking) status("Marcus is speaking");
+      say(text, function () { if (talking) listen(); });
+    }
 
     function scroll() { log.scrollTop = log.scrollHeight; }
     function bubble(text, kind) { var p = el("div", "nq-m nq-" + kind, text); log.insertBefore(p, dots && dots.parentNode === log ? dots : null); scroll(); return p; }
@@ -164,7 +193,7 @@
       if (mic) mic.disabled = on;
     }
     function fail() {
-      setWaiting(false);
+      setWaiting(false); setTalking(false);
       var p = el("div", "nq-m nq-s", "I couldn't get an answer through just now. Please send your message again in a moment.");
       log.appendChild(p); scroll();
     }
@@ -182,13 +211,15 @@
     function ask(text) {
       text = String(text || "").trim().slice(0, 600);
       if (!text || waiting) return;
+      hush(); if (rec && listening) rec.abort();
+      if (talking) status("One moment");
       dropChips(); bubble(text, "u"); turns.push({ role: "user", content: text });
       input.value = ""; grow(); setWaiting(true);
       fetch(CHAT_API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ messages: turns.slice(-24), section: ctx.prompt }) })
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { r: r, j: j }; }); })
         .then(function (o) {
           if (!o.r.ok || !o.j.ok || !o.j.reply) throw new Error(o.j.error || "chat failed");
-          setWaiting(false); turns.push({ role: "assistant", content: o.j.reply }); bubble(o.j.reply, "a"); say(o.j.reply);
+          setWaiting(false); turns.push({ role: "assistant", content: o.j.reply }); bubble(o.j.reply, "a"); speakThenListen(o.j.reply);
         })
         .catch(function (e) { console.error("[ask marcus]", e); turns.pop(); if (waiting) fail(); });
     }
@@ -201,14 +232,19 @@
       setTimeout(function () { try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); } }, 60);
     }
     function close() {
-      if (rec && listening) rec.abort();
-      if (synth) synth.cancel();
+      stopTalking();
       root.classList.remove("nq-open"); panel.setAttribute("aria-hidden", "true");
       if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
     }
 
     fab.addEventListener("click", function () { open(nearest() || general); });
-    window.NewArkChat = { open: function () { open(general); }, ask: function (t) { open(general); ask(t); } };
+    function talk() {
+      open(nearest() || general);
+      if (!rec) return;
+      setVoice(true); setTalking(true);
+      speakThenListen("Hi, I'm Marcus, New Ark's AI assistant. How can I help?");
+    }
+    window.NewArkChat = { open: function () { open(general); }, talk: talk, ask: function (t) { open(general); ask(t); } };
     // Every "Message us" button on the site opens this chat (the site takes no phone calls).
     document.addEventListener("click", function (e) {
       var t = e.target && e.target.closest ? e.target.closest("[data-chat]") : null;
@@ -216,31 +252,42 @@
       e.preventDefault(); open(nearest() || general);
     });
     x.addEventListener("click", close);
+    barStop.addEventListener("click", function () { stopTalking(); input.focus(); });
     vo.addEventListener("click", function () { setVoice(!voiceOn); });
     if (mic) {
       rec = new Recognition();
       rec.lang = /^es/i.test(navigator.language || "") ? "es-US" : "en-US";
       rec.interimResults = false;
       var live = function (on) { listening = on; mic.classList.toggle("nq-live", on); mic.setAttribute("aria-label", on ? "Stop listening" : "Talk to Marcus"); input.placeholder = on ? "Listening..." : "Talk or type"; };
-      rec.onstart = function () { live(true); };
+      rec.onstart = function () { live(true); if (talking) status("Listening. Go ahead."); };
       rec.onend = function () { live(false); };
       rec.onresult = function (e) {
         var heard = String(e.results[0][0].transcript || "").trim();
         if (!heard) return;
         // Numbers are easy to mishear, so the visitor checks them before sending.
-        if (heard.replace(/\D/g, "").length >= 7 || waiting) { input.value = (input.value + " " + heard).trim(); grow(); input.focus(); }
+        if (heard.replace(/\D/g, "").length >= 7 || waiting) {
+          input.value = (input.value + " " + heard).trim(); grow(); input.focus();
+          if (talking) status("Check the number, then press send");
+        }
         else ask(heard);
       };
       rec.onerror = function (e) {
         live(false);
         if (e.error === "aborted") return;
+        setTalking(false);
         bubble(e.error === "not-allowed" ? "The microphone is blocked. You can allow it in your browser, or type your question." : "I didn't catch that. Tap the mic to try again, or type it.", "s");
       };
       mic.addEventListener("click", function () {
-        if (listening) { rec.stop(); return; }
-        if (synth) synth.cancel();
-        setVoice(true);
-        try { rec.start(); } catch (err) { console.error("[talk365]", err); }
+        if (listening) { setTalking(false); rec.stop(); return; }
+        hush(); setVoice(true); setTalking(true); listen();
+      });
+      // A visible way in: beside the main buttons at the top of the page, and in the phone bottom bar.
+      [".hero-ctas .btn-fire", ".mcall .btn-fire", ".sticky .call"].forEach(function (sel) {
+        var by = document.querySelector(sel); if (!by) return;
+        var t = el("button", "nq-talk " + (sel === ".sticky .call" ? "call" : sel.indexOf("hero") > 0 ? "btn btn-white" : "btn btn-line")); t.type = "button";
+        t.innerHTML = ICON_MIC + "<span>Talk to us</span>";
+        t.addEventListener("click", talk);
+        by.insertAdjacentElement("afterend", t);
       });
     }
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && root.classList.contains("nq-open")) close(); });

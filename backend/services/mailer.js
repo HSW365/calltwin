@@ -63,7 +63,8 @@ async function sendEmail(to, subject, text, opts = {}) {
   const name = opts.fromName || env("ALERT_FROM_NAME") || "CallTwin";
   const subj = String(subject || "").replace(/[\r\n]+/g, " ").slice(0, 200);
   const body = String(text || "").slice(0, 20000);
-  const replyTo = opts.replyTo && /@/.test(opts.replyTo) ? String(opts.replyTo).trim() : undefined;
+  // Replies always land in the HSW365 Media mailbox, whichever mailbox does the sending.
+  const replyTo = opts.replyTo && /@/.test(opts.replyTo) ? String(opts.replyTo).trim() : (env("REPLY_TO_EMAIL") || "hsw365media@gmail.com");
   const files = (opts.attachments || []).filter((f) => f && f.filename && Buffer.isBuffer(f.content))
     .map((f) => ({ filename: String(f.filename).replace(/[\r\n"\/\\]/g, "").slice(0, 120), content: f.content, contentType: f.contentType || "application/octet-stream" }));
   const attempts = Number(opts.attempts || 3);

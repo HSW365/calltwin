@@ -1,116 +1,128 @@
 [
   {
     "query": "auto repair shop",
-    "status_code": 502,
-    "response_snippet": "# 502 Gateway Timeout\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n## F",
-    "checked_at": "2026-12-24 19:21:12"
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:08:06Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:09:41"
   },
   {
     "query": "hair salon",
-    "status_code": 502,
-    "response_snippet": "# 502 Gateway Timeout\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n## F",
-    "checked_at": "2026-12-24 19:21:15"
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:08:06Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:09:45"
   },
   {
     "query": "nail salon",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API 0.7.62.11 87bfad18\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:20:19Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"node\",\n ",
-    "checked_at": "2026-12-24 19:21:53"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:08:06Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:09:49"
   },
   {
     "query": "restaurant",
-    "status_code": 502,
-    "response_snippet": "# 502 Gateway Timeout\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n## F",
-    "checked_at": "2026-12-24 19:21:56"
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:08:06Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:09:54"
   },
   {
     "query": "plumber",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:20:19Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
-    "checked_at": "2026-12-24 19:21:59"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:09:57"
   },
   {
     "query": "electrician",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API 0.7.62.11 87bfad18\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:21:20Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"node\",\n ",
-    "checked_at": "2026-12-24 19:22:43"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:01"
+  },
+  {
+    "query": "landscaping",
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:04"
   },
   {
     "query": "daycare center",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:22:20Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
-    "checked_at": "2026-12-24 19:23:32"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:08"
   },
   {
     "query": "tax preparer",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:22:20Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
-    "checked_at": "2026-12-24 19:23:35"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:12"
   },
   {
     "query": "insurance agency",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:22:20Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
-    "checked_at": "2026-12-24 19:23:38"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:16"
   },
   {
     "query": "real estate agent",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:22:20Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
-    "checked_at": "2026-12-24 19:23:42"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:19"
   },
   {
     "query": "law office",
-    "status_code": 502,
-    "response_snippet": "# 502 Gateway Timeout\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n## F",
-    "checked_at": "2026-12-24 19:23:45"
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:23"
   },
   {
     "query": "dentist",
-    "status_code": 502,
-    "response_snippet": "# 502 Gateway Timeout\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n## F",
-    "checked_at": "2026-12-24 19:23:49"
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:27"
   },
   {
     "query": "gym",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:22:20Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
-    "checked_at": "2026-12-24 19:23:52"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:31"
   },
   {
     "query": "bakery",
-    "status_code": 502,
-    "response_snippet": "# 502 Gateway Timeout\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n## F",
-    "checked_at": "2026-12-24 19:23:56"
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:34"
   },
   {
     "query": "florist",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:22:20Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
-    "checked_at": "2026-12-24 19:23:59"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:38"
   },
   {
     "query": "photographer",
-    "status_code": 502,
-    "response_snippet": "# 502 Gateway Timeout\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n## F",
-    "checked_at": "2026-12-24 19:24:02"
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:42"
   },
   {
     "query": "funeral home",
     "status_code": 200,
-    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API 0.7.62.11 87bfad18\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-24T19:23:20Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"node\",\n ",
-    "checked_at": "2026-12-24 19:24:48"
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.7\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:45"
   },
   {
     "query": "printing shop",
-    "status_code": 502,
-    "response_snippet": "# 502 Gateway Timeout\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n## F",
-    "checked_at": "2026-12-24 19:24:52"
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:49"
   },
   {
     "query": "alterations tailor",
-    "status_code": 502,
-    "response_snippet": "# 502 Gateway Timeout\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n## F",
-    "checked_at": "2026-12-24 19:24:55"
+    "status_code": 200,
+    "response_snippet": "{\n  \"version\": 0.6,\n  \"generator\": \"Overpass API via overpass-rust v.0.3.6\",\n  \"osm3s\": {\n    \"timestamp_osm_base\": \"2026-12-25T19:09:05Z\",\n    \"copyright\": \"The data included in this document is from www.openstreetmap.org. The data is made available under ODbL.\"\n  },\n  \"elements\": [\n\n{\n  \"type\": \"n",
+    "checked_at": "2026-12-25 19:10:52"
+  },
+  {
+    "query": "roofing contractor",
+    "status_code": 429,
+    "response_snippet": "# 429 Too Many Requests\n\nThis Overpass API server is currently at capacity. All query workers are busy\nand the request queue is full.\n\n## What to do\n\nRetry your request using exponential backoff: wait a short interval, then retry.\nIf the request fails again, double the wait time and retry again.\n\n##",
+    "checked_at": "2026-12-25 19:10:56"
   }
 ]

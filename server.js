@@ -15,6 +15,8 @@ connectDB();
 app.use('/voice', voiceRoutes);
 app.use('/email', emailRoutes);
 
+require('./business-intelligence').mount(app,{brand:'CALLTWIN',token:()=>'',htmlPath:path.join(__dirname,'business-intelligence.html')});
+
 // Serves public/index.html as the dashboard when you visit the root URL
 app.use(express.static(path.join(__dirname, 'public')));
 

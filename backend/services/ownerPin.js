@@ -6,7 +6,7 @@
  * flag: every token is re-checked with the HSW365 owner-pin service ({a:"verify",token}). A positive answer is cached for
  * 5 minutes; a "no" is never cached. The owner session maps to the owner's own email (OWNER_EMAILS, first entry).
  */
-const OWNER_PIN_URL = () => process.env.OWNER_PIN_URL || "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/owner-pin";
+const OWNER_PIN_URL = () => process.env.OWNER_PIN_URL || "https://hsw365-chat.onrender.com/owner";
 const OWNER_EMAILS = () => String(process.env.OWNER_EMAILS || "hsw365media@gmail.com,hoodstarent365@gmail.com")
   .split(",").map((s) => s.trim().toLowerCase()).filter(Boolean);
 const ownerEmail = () => OWNER_EMAILS()[0] || "hsw365media@gmail.com";
@@ -30,7 +30,7 @@ async function verifyToken(token) {
   try {
     const r = await fetch(OWNER_PIN_URL(), {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ a: "verify", token }), signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({ a: "verify", token }), signal: AbortSignal.timeout(60e3),
     });
     const j = await r.json().catch(() => ({}));
     if (r.ok && j && j.ok === true) {

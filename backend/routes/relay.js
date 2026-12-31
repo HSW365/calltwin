@@ -208,6 +208,20 @@ router.post("/chat", async (req, res) => {
  * Longer answers for the HSW365 apps (Promo Engine, Truth Be Told). Capped so these apps can never use up the AI allowance
  * that answers customers' calls and chats: AI_APPS_PER_MINUTE (default 10) and AI_APPS_PER_DAY (default 400). */
 let aiUses = [];
+/* One camera picture with the question: { image: "data:image/jpeg;base64,..." , system_seen, system_unseen }. A model that can see answers
+ * first; if none can, the normal models answer without the picture and are told so. Pictures are never saved or logged. */
+const SEEING = ["qwen/qwen3.8-27b", "qwen/qwen3.6-27b", "meta-models/muse-spark-open", "meta-llama/llama-4-maverick-17b-128e-instruct", "meta-llama/llama-4-scout-17b-16e-instruct"];
+let seeing = { at: 0, list: [] };
+async function seeingModels(base) {
+  if (env("VISION_MODEL")) return env("VISION_MODEL").split(",").map((s) => s.trim()).filter(Boolean);
+  if (Date.now() - seeing.at < 36e5) return seeing.list;
+  seeing.at = Date.now() - 33e5; // after a failed look-up, try again in 5 minutes
+  try {
+    const r = await fetch(`${base}/models`, { headers: env("CHAT_API_KEY") ? { Authorization: `Bearer ${env("CHAT_API_KEY")}` } : {}, signal: AbortSignal.timeout(4000) });
+    if (r.ok) { const have = new Set(((await r.json()).data || []).map((m) => m.id)); seeing = { at: Date.now(), list: SEEING.filter((m) => have.has(m)) }; console.log("[relay] models that can see:", seeing.list.join(", ") || "none"); }
+  } catch (e) { console.error("[relay] model list failed:", String(e.message).slice(0, 120)); }
+  return seeing.list;
+}
 router.post("/ai", async (req, res) => {
   const b = req.body || {}, now = Date.now();
   const base = env("CHAT_BASE_URL").replace(/\/+$/, ""), models = env("CHAT_MODEL").split(",").map((s) => s.trim()).filter(Boolean);
@@ -219,6 +233,21 @@ router.post("/ai", async (req, res) => {
   aiUses.push(now);
   const axios = require("axios"), end = now + Math.min(Math.max(Number(b.timeout_ms) || 45000, 3000), 60000);
   let status = 502;
+  const image = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]{100,280000}$/.test(String(b.image || "")) ? b.image : null, last = messages[messages.length - 1];
+  if (image && last.role === "user") for (const model of (await seeingModels(base)).slice(0, 2)) {
+    const left = Math.min(end - Date.now() - 4000, 9000);
+    if (left < 1500) break;
+    try {
+      const r = await axios.post(`${base}/chat/completions`, {
+        model, max_tokens: Math.min(Number(b.max_tokens) || 1000, 6000), temperature: 0.7, ...(/qwen/.test(model) ? { reasoning_effort: "none" } : {}),
+        messages: [{ role: "system", content: String(b.system || "").slice(0, 40000) + String(b.system_seen || "").slice(0, 3000) }, ...messages.slice(0, -1),
+          { role: "user", content: [{ type: "text", text: last.content }, { type: "image_url", image_url: { url: image } }] }],
+      }, { headers: { "content-type": "application/json", ...(env("CHAT_API_KEY") ? { Authorization: `Bearer ${env("CHAT_API_KEY")}` } : {}) }, timeout: left });
+      const c = r.data && r.data.choices && r.data.choices[0], text = String((c && c.message && c.message.content) || "").replace(/<think>[\s\S]*?(<\/think>|$)/g, "").trim();
+      if (text) return res.json({ text, model, seen: true });
+    } catch (e) { console.error("[relay] seeing failed:", model, (e.response && e.response.status) || "", String((e.response && e.response.data && e.response.data.error && e.response.data.error.message) || e.message).slice(0, 200)); }
+  }
+  if (b.system_unseen) b.system = String(b.system || "") + String(b.system_unseen).slice(0, 3000);
   for (const model of models) {
     const left = end - Date.now();
     if (left < 1500) break;

@@ -28,7 +28,7 @@ const mailer = require("../services/mailer");
 const router = express.Router();
 // Always say JSON out loud: the SignalWire library switches axios's default POST type to form-encoded once it loads.
 const JSON_TYPE = { "Content-Type": "application/json" };
-const NEWARK_API = process.env.NEWARK_API || "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/newark";
+const NEWARK_API = process.env.NEWARK_API || ""; // empty = the built-in portal
 
 const ALLOWED = [/^https:\/\/(www\.)?ark-hvac\.com$/, /^https:\/\/newark-ark\.onrender\.com$/, /^https:\/\/hsw365\.github\.io$/, /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/];
 router.use((req, res, next) => {
@@ -130,10 +130,11 @@ async function saveTicket(a) {
   const digits = String(a.phone || "").replace(/\D/g, "");
   if (!String(a.name || "").trim() || digits.length < 10) return { ok: false, error: "A name and a 10-digit phone number are needed before this can be saved." };
   try {
-    const r = await axios.post(NEWARK_API, {
+    const ticket = {
       a: "lead", name: String(a.name).slice(0, 120), phone: String(a.phone).slice(0, 40), address: String(a.address || "").slice(0, 300),
       service: a.service || "Other", urgency: a.urgency || "Within 48 hours", details: ("Website chat: " + String(a.summary || "")).slice(0, 2000),
-    }, { headers: JSON_TYPE, timeout: 10000 });
+    };
+    const r = NEWARK_API ? await axios.post(NEWARK_API, ticket, { headers: JSON_TYPE, timeout: 10000 }) : { data: await require("../services/newarkPortal").hook(ticket) };
     if (!r.data || !r.data.ok) return { ok: false, error: (r.data && r.data.error) || "Not saved." };
 
     // Email the owner only after the portal confirms that the ticket was saved.

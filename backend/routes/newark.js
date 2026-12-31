@@ -5,8 +5,10 @@
  *   POST /api/newark/voicemail  SignalWire <Record> callback -> saves a job ticket in the portal.
  *   helpers used by routes/inbound.js: ownerContact(), fallbackXml()
  *
- * Env: NEWARK_HOOK_KEY (shared with the Supabase "newark" function),
- *      NEWARK_API (defaults to the Supabase function URL),
+ *   GET/POST /api/newark/portal the website's forms and the owner page (services/newarkPortal.js, saved in CallTwin's database)
+ *
+ * Env: NEWARK_HOOK_KEY (locks /notify), NEWARK_SETUP_CODE (first setup and PIN reset of the owner page),
+ *      NEWARK_API (optional: use an outside portal instead of the built-in one),
  *      SIGNALWIRE_PROJECT_ID / SIGNALWIRE_API_TOKEN / SIGNALWIRE_SPACE / SIGNALWIRE_PHONE_NUMBER.
  */
 const express = require("express");
@@ -15,8 +17,31 @@ const axios = require("axios");
 const router = express.Router();
 router.use(express.json(), express.urlencoded({ extended: false }));
 
-const NEWARK_API = process.env.NEWARK_API || "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/newark";
+const portal = require("../services/newarkPortal");
 const hookKey = () => process.env.NEWARK_HOOK_KEY || "";
+// Portal calls stay inside this server unless NEWARK_API names an outside one.
+const portalCall = async (body) => process.env.NEWARK_API
+  ? (await axios.post(process.env.NEWARK_API, JSON.stringify(body), { headers: { "x-newark-key": hookKey(), "Content-Type": "application/json" }, timeout: 8000 })).data
+  : portal.hook(body);
+
+router.use("/portal", (req, res, next) => {
+  res.set("Access-Control-Allow-Origin", "*");
+  res.set("Access-Control-Allow-Headers", "content-type");
+  res.set("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.set("Cache-Control", "no-store");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+const portalDown = (res, e) => { console.error("[newark portal]", e.message); res.status(500).json({ ok: false, error: "That didn't go through. Please try again, or call 888-206-7491." }); };
+router.get("/portal", async (req, res) => { try { res.json(await portal.publicInfo()); } catch (e) { portalDown(res, e); } });
+router.post("/portal", async (req, res) => {
+  try {
+    const ip = String(req.get("x-forwarded-for") || req.ip || "").split(",")[0].trim();
+    const { httpStatus, ...out } = await portal.handle(req.body, { ip });
+    if (out.ok && ["claim", "update"].includes(req.body.a)) cache = { at: 0, data: null };
+    res.status(httpStatus || 200).json(out);
+  } catch (e) { portalDown(res, e); }
+});
 const space = () => (process.env.SIGNALWIRE_SPACE || process.env.SIGNALWIRE_SPACE_URL || "")
   .trim().replace(/^https?:\/\//, "").replace(/\/$/, "");
 const e164 = (n) => {
@@ -121,15 +146,13 @@ router.all("/alert-call/:t", (req, res) => {
 // Owner's cell + whether the AI is switched on, from the client portal. Cached 60s.
 let cache = { at: 0, data: null };
 async function ownerContact() {
-  if (!hookKey()) return null;
+  if (process.env.NEWARK_API && !hookKey()) return null; // an outside portal needs the key
   if (cache.data && Date.now() - cache.at < 60000) return cache.data;
   // Backup so a caller can still be put through to the owner when the portal lookup fails.
   const backupCell = e164(process.env.NEWARK_OWNER_CELL);
   const backup = backupCell ? { ok: true, owner_cell: backupCell, ai_enabled: true, business_name: "New Ark", backup: true } : null;
   try {
-    const r = await axios.post(NEWARK_API, JSON.stringify({ a: "owner_contact", action: "owner_contact" }), {
-      headers: { "x-newark-key": hookKey(), "Content-Type": "application/json" }, timeout: 5000,
-    });
+    const r = { data: await portalCall({ a: "owner_contact", action: "owner_contact" }) };
     // Only a real answer is kept. Anything else (e.g. a "saved" reply) must never be cached as the owner's contact.
     if (r.data && r.data.owner_cell !== undefined) {
       cache = { at: Date.now(), data: r.data };
@@ -168,8 +191,7 @@ function getStripe() {
   return stripe;
 }
 async function billingUpdate(body) {
-  if (!hookKey()) return;
-  try { await axios.post(NEWARK_API, JSON.stringify({ a: "billing_update", ...body }), { headers: { "x-newark-key": hookKey(), "Content-Type": "application/json" }, timeout: 8000 }); }
+  try { await portalCall({ a: "billing_update", ...body }); }
   catch (e) { console.error("[newark] billing_update failed:", e.message); }
 }
 router.use(["/subscribe", "/confirm"], (req, res, next) => {
@@ -278,18 +300,18 @@ router.post("/voicemail", async (req, res) => {
       `New Ark voicemail from ${p.From || "unknown number"} (${p.RecordingDuration || "?"} seconds).\n${audio ? "Tap the audio file attached to this email to hear it.\n" : ""}Listen: ${p.RecordingUrl}.mp3`,
       audio ? { attachments: [audio.subarray(0, 4).toString() === "RIFF" ? { filename: "voicemail.wav", content: audio, contentType: "audio/wav" } : { filename: "voicemail.mp3", content: audio, contentType: "audio/mpeg" }] } : {});
   } catch (e) { console.error("[newark] voicemail email:", e.message); }
-  if (!hookKey()) return;
   try {
-    // Send a JSON string: the SignalWire library rewrites axios's default encoding, which saved blank rows (500).
-    await axios.post(NEWARK_API, JSON.stringify({
+    // The phone company's link often already ends in .wav; adding .mp3 to that gives a dead link.
+    const rec = /\.(wav|mp3)$/i.test(p.RecordingUrl) ? p.RecordingUrl : `${p.RecordingUrl}.mp3`;
+    await portalCall({
       name: "Voicemail caller",
       phone: p.From || "",
       service: "Other",
       urgency: "Within 48 hours",
-      summary: `Voicemail (${p.RecordingDuration || "?"}s). Listen: ${p.RecordingUrl}.mp3`,
-      details: `Left a voicemail from ${p.From || "unknown number"}. Recording: ${p.RecordingUrl}.mp3`,
+      summary: `Voicemail (${p.RecordingDuration || "?"}s). Listen: ${rec}`,
+      details: `Left a voicemail from ${p.From || "unknown number"}. Recording: ${rec}`,
       conversation_id: p.CallSid || null,
-    }), { headers: { "x-newark-key": hookKey(), "Content-Type": "application/json" }, timeout: 8000 });
+    });
   } catch (e) {
     console.error("[newark] voicemail save failed:", e.message);
   }

@@ -10,7 +10,7 @@
  *   POST /api/relay/lookup | /call | /chat  (iRun Calls, see below)
  *
  * Auth: header x-relay-token must equal env RELAY_TOKEN. Without RELAY_TOKEN set, every call is refused.
- * Two narrower keys for the other HSW365 apps: RELAY_APP_KEY may only use /send, /ai and /health; RELAY_AI_KEY only /ai.
+ * Two narrower keys for the other HSW365 apps: RELAY_APP_KEY may only use /send, /ai and /health; RELAY_AI_KEY only /ai, /stt and /tts.
  * RELAY_APP_KEY never emails NEWARK_OWNER_EMAIL or anyone in MAIL_BLOCK (comma separated).
  */
 const express = require("express");
@@ -29,8 +29,8 @@ router.use((req, res, next) => {
   if (!env("RELAY_TOKEN") && !env("RELAY_APP_KEY") && !env("RELAY_AI_KEY")) return res.status(503).json({ error: "relay off" });
   if (is("RELAY_TOKEN")) return next();
   const path = req.path.replace(/\/+$/, "");
-  if (is("RELAY_APP_KEY") && ["/send", "/ai", "/health"].includes(path)) { req.appKey = true; return next(); }
-  if (is("RELAY_AI_KEY") && path === "/ai") return next();
+  if (is("RELAY_APP_KEY") && ["/send", "/ai", "/stt", "/tts", "/health"].includes(path)) { req.appKey = true; return next(); }
+  if (is("RELAY_AI_KEY") && ["/ai", "/stt", "/tts"].includes(path)) return next();
   res.status(401).json({ error: "unauthorized" });
 });
 
@@ -238,6 +238,49 @@ router.post("/ai", async (req, res) => {
     }
   }
   res.status(status).json({ error: status === 429 ? "The AI is busy. Try again in a minute." : "The AI did not answer. Try again." });
+});
+
+/* Voice for the HSW365 apps, on the same AI account (OpenAI-style audio endpoints).
+ *   POST /api/relay/stt  raw audio, header x-audio-type       -> { text }
+ *   POST /api/relay/tts  { text (200 characters or less) }    -> audio/wav
+ * Capped by the minute and day, so voicemail notes and customers' calls always keep their share. */
+const audioUses = { stt: [], tts: [] };
+function audioRoom(kind, perMinute, perDay) {
+  const now = Date.now(), list = (audioUses[kind] = audioUses[kind].filter((t) => now - t < 864e5));
+  if (list.length >= perDay || list.filter((t) => now - t < 6e4).length >= perMinute) return false;
+  list.push(now); return true;
+}
+const audioBase = () => (env("STT_BASE_URL") || env("CHAT_BASE_URL")).replace(/\/+$/, "");
+const audioKey = () => env("STT_API_KEY") || env("CHAT_API_KEY");
+const AUDIO_EXT = { "audio/webm": "webm", "audio/mp4": "m4a", "video/mp4": "mp4", "audio/x-m4a": "m4a", "audio/ogg": "ogg", "audio/wav": "wav", "audio/mpeg": "mp3" };
+
+router.post("/stt", express.raw({ type: "application/octet-stream", limit: "2mb" }), async (req, res) => {
+  const type = String(req.get("x-audio-type") || "").toLowerCase(), ext = AUDIO_EXT[type];
+  if (!ext || !Buffer.isBuffer(req.body) || req.body.length < 100) return res.status(400).json({ error: "audio required" });
+  if (!audioBase() || !audioKey()) return res.status(503).json({ error: "no speech provider" });
+  if (!audioRoom("stt", Number(env("STT_APPS_PER_MINUTE") || 10), Number(env("STT_APPS_PER_DAY") || 500))) return res.status(429).json({ error: "busy" });
+  try {
+    const form = new FormData();
+    form.append("file", new Blob([req.body], { type }), "voice." + ext);
+    form.append("model", env("STT_MODEL") || "whisper-large-v3-turbo");
+    form.append("response_format", "json");
+    const r = await fetch(`${audioBase()}/audio/transcriptions`, { method: "POST", headers: { Authorization: `Bearer ${audioKey()}` }, body: form, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) { console.error("[relay] stt failed:", r.status, (await r.text()).slice(0, 200)); return res.status(r.status === 429 ? 429 : 502).json({ error: "speech failed" }); }
+    res.json({ text: String((await r.json()).text || "").trim().slice(0, 5000) });
+  } catch (e) { console.error("[relay] stt failed:", String(e.message).slice(0, 160)); res.status(502).json({ error: "speech failed" }); }
+});
+
+router.post("/tts", async (req, res) => {
+  const text = String((req.body || {}).text || "").replace(/\s+/g, " ").trim();
+  if (!text || text.length > 200) return res.status(400).json({ error: "1 to 200 characters" });
+  if (!audioBase() || !audioKey()) return res.status(503).json({ error: "no speech provider" });
+  if (!audioRoom("tts", Number(env("TTS_APPS_PER_MINUTE") || 10), Number(env("TTS_APPS_PER_DAY") || 100))) return res.status(429).json({ error: "busy" });
+  try {
+    const r = await fetch(`${audioBase()}/audio/speech`, { method: "POST", headers: { "content-type": "application/json", Authorization: `Bearer ${audioKey()}` },
+      body: JSON.stringify({ model: env("TTS_MODEL") || "canopylabs/orpheus-v1-english", voice: env("TTS_VOICE") || "daniel", input: text, response_format: "wav" }), signal: AbortSignal.timeout(15000) });
+    if (!r.ok) { console.error("[relay] tts failed:", r.status, (await r.text()).slice(0, 240)); return res.status(r.status === 429 ? 429 : 502).json({ error: "voice failed" }); }
+    res.set("content-type", "audio/wav").send(Buffer.from(await r.arrayBuffer()));
+  } catch (e) { console.error("[relay] tts failed:", String(e.message).slice(0, 160)); res.status(502).json({ error: "voice failed" }); }
 });
 
 module.exports = { router };

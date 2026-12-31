@@ -10,6 +10,8 @@
  *   POST /api/relay/lookup | /call | /chat  (iRun Calls, see below)
  *
  * Auth: header x-relay-token must equal env RELAY_TOKEN. Without RELAY_TOKEN set, every call is refused.
+ * Two narrower keys for the other HSW365 apps: RELAY_APP_KEY may only use /send, /ai and /health; RELAY_AI_KEY only /ai.
+ * RELAY_APP_KEY never emails NEWARK_OWNER_EMAIL or anyone in MAIL_BLOCK (comma separated).
  */
 const express = require("express");
 const crypto = require("crypto");
@@ -22,11 +24,14 @@ const user = () => env("GMAIL_USER") || env("SMTP_USER");
 const pass = () => (env("GMAIL_APP_PASSWORD") || env("SMTP_PASS")).replace(/\s+/g, "");
 
 router.use((req, res, next) => {
-  const want = env("RELAY_TOKEN"), got = String(req.get("x-relay-token") || "");
-  if (!want) return res.status(503).json({ error: "relay off" });
-  const a = Buffer.from(want), b = Buffer.from(got);
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: "unauthorized" });
-  next();
+  const got = Buffer.from(String(req.get("x-relay-token") || ""));
+  const is = (k) => { const w = Buffer.from(env(k)); return w.length > 0 && w.length === got.length && crypto.timingSafeEqual(w, got); };
+  if (!env("RELAY_TOKEN") && !env("RELAY_APP_KEY") && !env("RELAY_AI_KEY")) return res.status(503).json({ error: "relay off" });
+  if (is("RELAY_TOKEN")) return next();
+  const path = req.path.replace(/\/+$/, "");
+  if (is("RELAY_APP_KEY") && ["/send", "/ai", "/health"].includes(path)) { req.appKey = true; return next(); }
+  if (is("RELAY_AI_KEY") && path === "/ai") return next();
+  res.status(401).json({ error: "unauthorized" });
 });
 
 let transport = null, transportKey = "";
@@ -49,6 +54,8 @@ router.post("/send", async (req, res) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(to || "")) || !subject || !(html || text)) {
     return res.status(400).json({ error: "to, subject and html or text are required" });
   }
+  const blocked = (env("NEWARK_OWNER_EMAIL") + "," + env("MAIL_BLOCK")).toLowerCase().split(",").map((s) => s.trim()).filter(Boolean);
+  if (req.appKey && blocked.includes(String(to).trim().toLowerCase())) return res.status(422).json({ error: "this address is on the do-not-email list", kind: "blocked" });
   if (!user() || !pass()) return res.status(503).json({ error: "mailbox not configured on the server" });
   try {
     const headers = { "List-Unsubscribe": `<mailto:${user()}?subject=unsubscribe>` };
@@ -195,6 +202,42 @@ router.post("/chat", async (req, res) => {
     console.error("[relay] chat failed:", (e.response && e.response.status) || "", String(e.message).slice(0, 160));
     res.status(502).json({ error: "ai failed" });
   }
+});
+
+/* POST /api/relay/ai { system, messages, max_tokens, json, temperature } -> { text }
+ * Longer answers for the HSW365 apps (Promo Engine, Truth Be Told). Capped so these apps can never use up the AI allowance
+ * that answers customers' calls and chats: AI_APPS_PER_MINUTE (default 10) and AI_APPS_PER_DAY (default 400). */
+let aiUses = [];
+router.post("/ai", async (req, res) => {
+  const b = req.body || {}, now = Date.now();
+  const base = env("CHAT_BASE_URL").replace(/\/+$/, ""), models = env("CHAT_MODEL").split(",").map((s) => s.trim()).filter(Boolean);
+  if (!base || !models.length) return res.status(503).json({ error: "no AI provider" });
+  const messages = Array.isArray(b.messages) ? b.messages.slice(-26).map((m) => ({ role: m && m.role === "assistant" ? "assistant" : "user", content: String((m && m.content) || "").slice(0, 60000) })).filter((m) => m.content) : [];
+  if (!messages.length) return res.status(400).json({ error: "messages required" });
+  aiUses = aiUses.filter((t) => now - t < 864e5);
+  if (aiUses.length >= Number(env("AI_APPS_PER_DAY") || 400) || aiUses.filter((t) => now - t < 6e4).length >= Number(env("AI_APPS_PER_MINUTE") || 10)) return res.status(429).json({ error: "The AI is busy. Try again in a minute." });
+  aiUses.push(now);
+  const axios = require("axios"), end = now + Math.min(Math.max(Number(b.timeout_ms) || 45000, 3000), 60000);
+  let status = 502;
+  for (const model of models) {
+    const left = end - Date.now();
+    if (left < 1500) break;
+    try {
+      const r = await axios.post(`${base}/chat/completions`, {
+        model, max_tokens: Math.min(Number(b.max_tokens) || 1000, 6000), temperature: Math.max(0, Math.min(1.2, Number(b.temperature == null ? 0.7 : b.temperature) || 0)),
+        ...(env("CHAT_REASONING_EFFORT") ? { reasoning_effort: env("CHAT_REASONING_EFFORT") } : {}),
+        ...(b.json ? { response_format: { type: "json_object" } } : {}),
+        messages: [...(b.system ? [{ role: "system", content: String(b.system).slice(0, 40000) }] : []), ...messages],
+      }, { headers: { "content-type": "application/json", ...(env("CHAT_API_KEY") ? { Authorization: `Bearer ${env("CHAT_API_KEY")}` } : {}) }, timeout: left });
+      const c = r.data && r.data.choices && r.data.choices[0], text = String((c && c.message && c.message.content) || "").trim();
+      if (text) return res.json({ text, model });
+    } catch (e) {
+      const st = e.response && e.response.status;
+      if (st === 429) status = 429;
+      console.error("[relay] ai failed:", model, st || "", String((e.response && e.response.data && e.response.data.error && e.response.data.error.message) || e.message).slice(0, 160));
+    }
+  }
+  res.status(status).json({ error: status === 429 ? "The AI is busy. Try again in a minute." : "The AI did not answer. Try again." });
 });
 
 module.exports = { router };

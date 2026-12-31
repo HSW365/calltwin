@@ -986,14 +986,16 @@ footer .logo small{color:#9fb3c8}
 </div>
 
 <script type="module">
-const API = "https://lsxdlmrjrcivxwgfkpop.supabase.co/functions/v1/newark";
+const API = "https://calltwin.onrender.com/api/newark/portal";
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const digits = (s) => String(s ?? "").replace(/\D/g, "");
 const fmtPhone = (s) => { const d = digits(s).slice(-10); return d.length === 10 ? `(${d.slice(0,3)}) ${d.slice(3,6)}-${d.slice(6)}` : (s || ""); };
 async function api(body) {
-  const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let r;
+  try { r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }); }
+  catch { return { ok: false, error: "No connection. Please try again, or call 888-206-7491." }; }
   const j = await r.json().catch(() => ({ ok: false, error: "Server error. Try again." }));
   if (!r.ok && j.ok !== false) j.ok = false;
   return j;
@@ -1152,8 +1154,8 @@ function renderDash(leads, pays) {
   $("#kPaid").textContent = "$" + pays.filter((p) => p.status === "pending").reduce((a, p) => a + Number(p.amount || 0), 0).toLocaleString();
   $("#jobList").innerHTML = leads.length ? leads.map((l) => {
     const d = digits(l.phone), em = l.urgency === "Emergency";
-    const text = (l.summary || l.details || "").replace(/(https:\/\/\S+\.mp3)/, "");
-    const rec = (l.summary || "").match(/https:\/\/\S+\.mp3/);
+    const text = (l.summary || l.details || "").replace(/\s*Listen: https:\/\/\S+/, "");
+    const rec = (l.summary || "").match(/https:\/\/\S+\.(?:mp3|wav)/);
     return `<div class="item ${em ? "em" : ""}"><div>
       <h4>${esc(l.name || "Caller")} ${l.urgency ? `<span class="pill ${em ? "red" : "cu"}">${esc(l.urgency)}</span>` : ""} <span class="pill">${l.source === "phone" ? "Phone call" : "Website"}</span> ${l.service ? `<span class="pill">${esc(l.service)}</span>` : ""}</h4>
       <p>${esc(text)}</p>
